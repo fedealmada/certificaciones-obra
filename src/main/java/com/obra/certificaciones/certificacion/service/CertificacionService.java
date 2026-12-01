@@ -117,9 +117,9 @@ public class CertificacionService {
         validarOrdenCertificable(ordenCompra);
         Map<Long, ItemOrdenCompra> itemsPorId = itemsCertificablesPorId(ordenCompra);
         Map<Long, BigDecimal> acumuladosPorItem = calculoService.porcentajesAcumuladosPorItem(ordenCompraId);
-        normalizarCantidades(form, ordenCompra, ordenCompra.isPorCantidad(), null);
+        normalizarCantidades(form, ordenCompra, form.isPorCantidad(), null);
         Certificacion certificacion = new Certificacion();
-        certificacion.setPorCantidad(ordenCompra.isPorCantidad());
+        certificacion.setPorCantidad(form.isPorCantidad());
         certificacion.setOrdenCompra(ordenCompra);
         certificacion.setNumero(form.getNumero());
         certificacion.setFecha(form.getFecha());
@@ -155,6 +155,7 @@ public class CertificacionService {
         validarOrdenCertificable(ordenCompra);
         Map<Long, ItemOrdenCompra> itemsPorId = itemsCertificablesPorId(ordenCompra);
 
+        form.setPorCantidad(certificacion.isPorCantidad());
         normalizarCantidades(form, ordenCompra, certificacion.isPorCantidad(), certificacionId);
         Map<Long, BigDecimal> porcentajesEditados = new HashMap<>();
         for (ItemNuevaCertificacionForm itemForm : form.getItems()) {
@@ -247,8 +248,11 @@ public class CertificacionService {
     }
 
     private BigDecimal cantidadEquivalente(ItemCertificacion item) {
-        return item.getCantidadActual() != null ? item.getCantidadActual()
-                : item.getItemOrdenCompra().getCantidad().multiply(item.getPorcentajeActual())
+        if (item.getCantidadActual() != null) return item.getCantidadActual();
+        BigDecimal cantidadContratada = item.getItemOrdenCompra().getCantidad();
+        if (cantidadContratada == null || cantidadContratada.signum() <= 0) return BigDecimal.ZERO;
+        BigDecimal porcentaje = item.getPorcentajeActual() == null ? BigDecimal.ZERO : item.getPorcentajeActual();
+        return cantidadContratada.multiply(porcentaje)
                     .divide(new BigDecimal("100"), 12, java.math.RoundingMode.HALF_UP);
     }
 
@@ -267,6 +271,11 @@ public class CertificacionService {
             var item = obtenerItemFormulario(items, fila);
             if (!vistos.add(item.getId())) throw new IllegalArgumentException("Item repetido en el certificado.");
             var cantidad = fila.getPorcentajeActual() == null ? BigDecimal.ZERO : fila.getPorcentajeActual();
+            if (cantidad.signum() == 0) {
+                fila.setCantidadActual(BigDecimal.ZERO);
+                fila.setPorcentajeCalculado(BigDecimal.ZERO);
+                continue;
+            }
             if (item.getCantidad() == null || item.getCantidad().signum() <= 0)
                 throw new IllegalArgumentException("La cantidad contratada del item " + item.getItem() + " debe ser mayor a cero.");
             if (cantidad.signum() < 0 || cantidad.stripTrailingZeros().scale() > 6)

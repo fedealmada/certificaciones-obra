@@ -48,6 +48,18 @@
                 <strong th:text="${modoEdicion ? 'Editar' : 'Nuevo'}">Nuevo</strong>
             </div>
             <div class="cert-form-meta-grid">
+                <div th:if="${!modoEdicion}">
+                    <label class="form-label" for="modo-certificacion">Certificar por</label>
+                    <select class="form-select" th:field="*{porCantidad}" id="modo-certificacion" onchange="cambiarModoCertificacion(this)">
+                        <option value="false">Porcentaje de avance (%)</option>
+                        <option value="true">Cantidad ejecutada</option>
+                    </select>
+                </div>
+                <div th:if="${modoEdicion}">
+                    <label class="form-label">Modalidad</label>
+                    <input type="hidden" th:field="*{porCantidad}">
+                    <div class="form-control bg-body-tertiary" th:text="${form.porCantidad ? 'Cantidad ejecutada' : 'Porcentaje de avance'}">Porcentaje de avance</div>
+                </div>
                 <div>
                     <label class="form-label">Numero</label>
                     <input class="form-control" type="number" th:field="*{numero}" required>
@@ -67,7 +79,8 @@
             <div>
                 <div class="document-kicker">Carga de avance</div>
                 <h2 th:text="${form.porCantidad ? 'Cantidades ejecutadas' : 'Porcentajes de avance'}">Items certificables</h2>
-                <p class="text-muted" th:if="${form.porCantidad}">Ingresá la cantidad de este certificado. El importe se calcula con el precio unitario de la OC.</p>
+                <p class="text-muted" th:if="${form.porCantidad}">Ingresá las unidades ejecutadas. El importe se calcula con el precio unitario; los certificados porcentuales anteriores se convierten a su equivalente en unidades.</p>
+                <p class="text-muted" th:unless="${form.porCantidad}">Ingresá el porcentaje de este certificado. Si la OC ya tiene certificados por unidades, se consideran al calcular el acumulado y el saldo.</p>
             </div>
             <span th:text="${#lists.size(itemsCertificables)} + ' items'">0 items</span>
         </div>
@@ -78,9 +91,9 @@
                 <th>Item</th>
                 <th>Detalle</th>
                 <th class="text-end">Importe</th>
-                <th class="text-end">Anterior</th>
-                <th class="text-end">Actual</th>
-                <th class="text-end">Acumulado</th>
+                <th class="text-end" th:text="${form.porCantidad ? 'Anterior (unidades)' : 'Anterior (%)'}">Anterior</th>
+                <th class="text-end" th:text="${form.porCantidad ? 'Actual (unidades)' : 'Actual (%)'}">Actual</th>
+                <th class="text-end" th:text="${form.porCantidad ? 'Acumulado (unidades)' : 'Acumulado (%)'}">Acumulado</th>
                 <th class="text-end">Monto actual</th>
             </tr>
             </thead>
@@ -103,7 +116,7 @@
                            th:readonly="${vista.porcentajePendiente == 0}"
                            th:field="*{items[__${st.index}__].porcentajeActual}">
                 </td>
-                <td class="text-end"><span class="acumulado-estimado" th:text="${vista.porcentajeAnterior + vista.porcentajeActual} + ' %'"></span></td>
+                <td class="text-end"><span class="acumulado-estimado" th:text="${#numbers.formatDecimal(vista.porcentajeAnterior + vista.porcentajeActual,1,'POINT',2,'COMMA')} + ${form.porCantidad ? ' ' + vista.itemOrdenCompra.unidad : ' %'}"></span></td>
                 <td class="text-end"><span class="monto-estimado">0,00</span></td>
             </tr>
             <tr th:if="${itemsCertificables.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">Esta OC no tiene items certificables.</td></tr>
@@ -160,6 +173,17 @@ function recalcularCertificado() {
     document.querySelector('#total-actual').textContent = moneyFormatter.format(totalActual);
     document.querySelector('#items-con-avance').textContent = itemsConAvance;
 }
+
+function cambiarModoCertificacion(select) {
+    if (!confirm('Cambiar la modalidad recargará el formulario y borrará los avances, observación o cambios que hayas ingresado. ¿Continuar?')) {
+        select.value = select.dataset.currentMode;
+        return;
+    }
+    window.location.assign(`${window.location.pathname}?porCantidad=${select.value}`);
+}
+
+const selectorModo = document.querySelector('#modo-certificacion');
+if (selectorModo) selectorModo.dataset.currentMode = selectorModo.value;
 
 document.querySelectorAll('.porcentaje-input').forEach(input => input.addEventListener('input', recalcularCertificado));
 recalcularCertificado();

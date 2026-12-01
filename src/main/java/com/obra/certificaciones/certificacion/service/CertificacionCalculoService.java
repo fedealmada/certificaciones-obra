@@ -59,6 +59,24 @@ public class CertificacionCalculoService {
     }
 
     @Transactional(readOnly = true)
+    public Map<Long, BigDecimal> cantidadesAcumuladasPorItem(Long ordenCompraId) {
+        Map<Long, BigDecimal> acumuladas = new HashMap<>();
+        for (ItemCertificacion item : historialOrden(ordenCompraId)) {
+            acumuladas.merge(item.getItemOrdenCompra().getId(), cantidadEquivalente(item), BigDecimal::add);
+        }
+        return acumuladas;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, BigDecimal> montosAcumuladosPorItem(Long ordenCompraId) {
+        Map<Long, BigDecimal> acumulados = new HashMap<>();
+        for (ItemCertificacion item : historialOrden(ordenCompraId)) {
+            acumulados.merge(item.getItemOrdenCompra().getId(), montoSeguro(item), BigDecimal::add);
+        }
+        return acumulados;
+    }
+
+    @Transactional(readOnly = true)
     public Map<Long, Map<Long, BigDecimal>> porcentajesAcumuladosPorOrdenes(List<Long> ordenCompraIds) {
         if (ordenCompraIds == null || ordenCompraIds.isEmpty()) {
             return Map.of();
@@ -69,6 +87,19 @@ public class CertificacionCalculoService {
             Long itemId = item.getItemOrdenCompra().getId();
             acumulados.computeIfAbsent(ordenId, id -> new HashMap<>())
                     .merge(itemId, porcentajeSeguro(item), BigDecimal::add);
+        }
+        return acumulados;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, Map<Long, BigDecimal>> montosAcumuladosPorOrdenes(List<Long> ordenCompraIds) {
+        if (ordenCompraIds == null || ordenCompraIds.isEmpty()) return Map.of();
+        Map<Long, Map<Long, BigDecimal>> acumulados = new HashMap<>();
+        for (ItemCertificacion item : itemCertificacionRepository.findByCertificacionOrdenCompraIdIn(ordenCompraIds)) {
+            Long ordenId = item.getCertificacion().getOrdenCompra().getId();
+            Long itemId = item.getItemOrdenCompra().getId();
+            acumulados.computeIfAbsent(ordenId, id -> new HashMap<>())
+                    .merge(itemId, montoSeguro(item), BigDecimal::add);
         }
         return acumulados;
     }
@@ -98,6 +129,32 @@ public class CertificacionCalculoService {
             if (despuesDeCertificacion) {
                 Long itemId = item.getItemOrdenCompra().getId();
                 posteriores.merge(itemId, porcentajeSeguro(item), BigDecimal::add);
+            }
+        }
+        return posteriores;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, BigDecimal> cantidadesAnterioresPorItem(Long ordenCompraId, Long certificacionId) {
+        Map<Long, BigDecimal> anteriores = new HashMap<>();
+        for (ItemCertificacion item : historialOrden(ordenCompraId)) {
+            if (item.getCertificacion().getId().equals(certificacionId)) return anteriores;
+            anteriores.merge(item.getItemOrdenCompra().getId(), cantidadEquivalente(item), BigDecimal::add);
+        }
+        return anteriores;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, BigDecimal> cantidadesPosterioresPorItem(Long ordenCompraId, Long certificacionId) {
+        boolean posterioresAlCertificado = false;
+        Map<Long, BigDecimal> posteriores = new HashMap<>();
+        for (ItemCertificacion item : historialOrden(ordenCompraId)) {
+            if (item.getCertificacion().getId().equals(certificacionId)) {
+                posterioresAlCertificado = true;
+                continue;
+            }
+            if (posterioresAlCertificado) {
+                posteriores.merge(item.getItemOrdenCompra().getId(), cantidadEquivalente(item), BigDecimal::add);
             }
         }
         return posteriores;
@@ -143,6 +200,19 @@ public class CertificacionCalculoService {
         return calcularMonto(item.getImporte(), porcentaje);
     }
 
+    private BigDecimal cantidadEquivalente(ItemCertificacion item) {
+        if (item.getCantidadActual() != null) return item.getCantidadActual();
+        BigDecimal cantidadContratada = item.getItemOrdenCompra().getCantidad();
+        if (cantidadContratada == null || cantidadContratada.signum() <= 0) return BigDecimal.ZERO;
+        BigDecimal porcentaje = porcentajeSeguro(item);
+        return cantidadContratada.multiply(porcentaje).divide(new BigDecimal("100"), 12, RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal montoSeguro(ItemCertificacion item) {
+        BigDecimal monto = item.getMontoActual();
+        return monto == null ? BigDecimal.ZERO : monto;
+    }
+
     public BigDecimal calcularMonto(BigDecimal importe, BigDecimal porcentaje) {
         BigDecimal importeSeguro = importe == null ? BigDecimal.ZERO : importe;
         BigDecimal porcentajeSeguro = porcentaje == null ? BigDecimal.ZERO : porcentaje;
@@ -151,16 +221,25 @@ public class CertificacionCalculoService {
 
     @Transactional(readOnly = true)
     public List<ItemOrdenCompraResumen> calcularResumenItems(Long ordenCompraId, List<ItemOrdenCompra> itemsOrdenCompra) {
-        return calcularResumenItems(itemsOrdenCompra, porcentajesAcumuladosPorItem(ordenCompraId));
+        return calcularResumenItems(itemsOrdenCompra, porcentajesAcumuladosPorItem(ordenCompraId), montosAcumuladosPorItem(ordenCompraId));
     }
 
     public List<ItemOrdenCompraResumen> calcularResumenItems(List<ItemOrdenCompra> itemsOrdenCompra, Map<Long, BigDecimal> acumuladosPorItem) {
+        return calcularResumenItems(itemsOrdenCompra, acumuladosPorItem, Map.of());
+    }
+
+    public List<ItemOrdenCompraResumen> calcularResumenItems(List<ItemOrdenCompra> itemsOrdenCompra,
+                                                              Map<Long, BigDecimal> acumuladosPorItem,
+                                                              Map<Long, BigDecimal> montosAcumuladosPorItem) {
         return itemsOrdenCompra.stream()
                 .map(item -> {
                     BigDecimal acumulado = esItemCertificable(item)
                             ? acumuladosPorItem.getOrDefault(item.getId(), BigDecimal.ZERO)
                             : BigDecimal.ZERO;
-                    BigDecimal montoAcumulado = calcularMontoAcumulado(item, acumulado);
+                    BigDecimal montoAcumulado = !esItemCertificable(item) ? BigDecimal.ZERO
+                            : montosAcumuladosPorItem.containsKey(item.getId())
+                            ? montosAcumuladosPorItem.get(item.getId())
+                            : calcularMontoAcumulado(item, acumulado);
                     BigDecimal saldoPendiente = importeSeguro(item).subtract(montoAcumulado).max(BigDecimal.ZERO);
                     return new ItemOrdenCompraResumen(item, acumulado, montoAcumulado, saldoPendiente, calcularEstado(acumulado));
                 })
@@ -195,23 +274,21 @@ public class CertificacionCalculoService {
     public ResumenCertificacion calcularResumenHasta(Certificacion certificacion,
                                                 List<ItemOrdenCompra> itemsOrdenCompra,
                                                 List<ItemCertificacionCalculado> itemsCertificado) {
-        Map<Long, BigDecimal> acumulados = new HashMap<>();
-        for (ItemCertificacion item : historialOrden(certificacion.getOrdenCompra().getId())) {
-            var origen = item.getCertificacion();
-            int fecha = origen.getFecha().compareTo(certificacion.getFecha());
-            if (fecha > 0 || (fecha == 0 && origen.getId().compareTo(certificacion.getId()) > 0)) break;
-            acumulados.merge(item.getItemOrdenCompra().getId(), porcentajeSeguro(item), BigDecimal::add);
-        }
-        var resumen = calcularResumen(itemsOrdenCompra, itemsCertificado, acumulados);
         var historia = historialOrden(certificacion.getOrdenCompra().getId());
-        if (historia.stream().noneMatch(i -> i.getCantidadActual() != null)) return resumen;
-        BigDecimal monto = historia.stream()
+        BigDecimal montoAcumulado = historia.stream()
                 .filter(i -> esItemCertificable(i.getItemOrdenCompra()))
                 .filter(i -> i.getCertificacion().getFecha().isBefore(certificacion.getFecha())
                     || (i.getCertificacion().getFecha().equals(certificacion.getFecha()) && i.getCertificacion().getId() <= certificacion.getId()))
                 .map(ItemCertificacion::getMontoActual).reduce(BigDecimal.ZERO, BigDecimal::add);
-        return new ResumenCertificacion(resumen.totalContratado(), resumen.totalActual(), monto,
-                resumen.totalContratado().subtract(monto).max(BigDecimal.ZERO), resumen.cantidadItemsCertificados());
+        BigDecimal totalContratado = itemsOrdenCompra.stream()
+                .filter(this::esItemCertificable)
+                .map(this::importeSeguro)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalActual = itemsCertificado.stream()
+                .map(ItemCertificacionCalculado::montoActual)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new ResumenCertificacion(totalContratado, totalActual, montoAcumulado,
+                totalContratado.subtract(montoAcumulado).max(BigDecimal.ZERO), itemsCertificado.size());
     }
 
     public ResumenCertificacion calcularResumen(List<ItemOrdenCompra> itemsOrdenCompra,

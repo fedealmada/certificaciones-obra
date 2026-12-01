@@ -11,8 +11,10 @@
     <link th:href="@{/css/oc-labels.css(v='20261018')}" rel="stylesheet">
 <link th:href="@{/css/night.css(v='20261025-2')}" rel="stylesheet">
 <link th:href="@{/css/responsive-tables.css(v='20261025-1')}" rel="stylesheet">
+<link th:href="@{/css/oc-compact.css(v='20261201-1')}" rel="stylesheet">
+<link th:href="@{/css/cert-detail-polish.css(v='20261201-2')}" rel="stylesheet">
 </head>
-<body class="oc-labels">
+<body class="oc-labels oc-detail-view">
 <div th:replace="~{fragments/layout :: navbar}"></div>
 <div class="work-action-overlay work-action-success"
      id="oc-success-overlay"
@@ -211,7 +213,7 @@
                     <td class="text-end" th:attr="data-sort-value=${resumen.itemOrdenCompra.precioUnitario == null ? 0 : resumen.itemOrdenCompra.precioUnitario}" th:text="${#numbers.formatDecimal(resumen.itemOrdenCompra.precioUnitario, 1, 'POINT', 2, 'COMMA')}"></td>
                     <td class="text-end fw-semibold" th:attr="data-sort-value=${resumen.itemOrdenCompra.importe == null ? 0 : resumen.itemOrdenCompra.importe}" th:text="${#numbers.formatDecimal(resumen.itemOrdenCompra.importe, 1, 'POINT', 2, 'COMMA')}"></td>
                     <td class="text-end" th:attr="data-sort-value=${ordenMaterial && materialResumen != null ? materialResumen.porcentajeRecibido() : resumen.porcentajeAcumulado}">
-                        <div class="oc-progress-number" th:text="${ordenMaterial && materialResumen != null ? #numbers.formatDecimal(materialResumen.porcentajeRecibido(), 1, 'POINT', 2, 'COMMA') + ' %' : resumen.porcentajeAcumulado + ' %'}">0 %</div>
+                        <div class="oc-progress-number" th:text="${ordenMaterial && materialResumen != null ? #numbers.formatDecimal(materialResumen.porcentajeRecibido(), 1, 'POINT', 2, 'COMMA') + ' %' : #numbers.formatDecimal(resumen.porcentajeAcumulado, 1, 'POINT', 2, 'COMMA') + ' %'}">0 %</div>
                         <div class="progress progress-thin oc-progress">
                             <div class="progress-bar" th:data-progress="${ordenMaterial && materialResumen != null ? materialResumen.porcentajeRecibido() : (resumen.porcentajeAcumulado > 100 ? 100 : resumen.porcentajeAcumulado)}"></div>
                         </div>

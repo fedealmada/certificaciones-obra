@@ -11,8 +11,9 @@
     <link th:href="@{/css/certificados-amplios.css(v='20261019-compacto')}" rel="stylesheet">
 <link th:href="@{/css/night.css(v='20261025-2')}" rel="stylesheet">
 <link th:href="@{/css/responsive-tables.css(v='20261025-1')}" rel="stylesheet">
+<link th:href="@{/css/cert-detail-polish.css(v='20261201-2')}" rel="stylesheet">
 </head>
-<body>
+<body class="cert-detail-view">
 <div th:replace="~{fragments/layout :: navbar}"></div>
 <main class="container cert-detail-page">
     <div class="page-navigation mb-3">
@@ -93,9 +94,14 @@
             <span>Acumulado a este certificado</span>
             <strong th:text="${#numbers.formatDecimal(resumen.porcentajeAcumulado, 1, 'POINT', 2, 'COMMA')} + ' %'">0,00 %</strong>
             <div class="cert-detail-progress-track">
-                <div class="cert-detail-progress-fill" th:style="'width: ' + ${resumen.porcentajeAcumulado > 100 ? 100 : resumen.porcentajeAcumulado} + '%'"></div>
+                <div class="cert-detail-progress-fill is-previous" th:style="'width: ' + ${resumen.porcentajeAnterior > 100 ? 100 : (resumen.porcentajeAnterior < 0 ? 0 : resumen.porcentajeAnterior)} + '%'" th:title="${'Anterior: ' + #numbers.formatDecimal(resumen.porcentajeAnterior, 1, 'POINT', 2, 'COMMA') + '%'}"></div>
+                <div class="cert-detail-progress-fill is-current" th:style="'width: ' + ${(resumen.porcentajeAnterior >= 100 ? 0 : (resumen.porcentajeAnterior + resumen.porcentajeActual > 100 ? 100 - resumen.porcentajeAnterior : (resumen.porcentajeActual < 0 ? 0 : resumen.porcentajeActual)))} + '%'" th:title="${'Este certificado: ' + #numbers.formatDecimal(resumen.porcentajeActual, 1, 'POINT', 2, 'COMMA') + '%'}"></div>
             </div>
-            <small th:text="${'Anterior + actual · Certificado ' + certificacion.numero}"></small>
+            <div class="cert-progress-legend">
+                <span><i class="is-previous"></i><span th:text="${'Anterior ' + #numbers.formatDecimal(resumen.porcentajeAnterior, 1, 'POINT', 2, 'COMMA') + '%'}">Anterior 0%</span></span>
+                <span><i class="is-current"></i><span th:text="${'Este certificado ' + #numbers.formatDecimal(resumen.porcentajeActual, 1, 'POINT', 2, 'COMMA') + '%'}">Este certificado 0%</span></span>
+                <span><i class="is-remaining"></i><span th:text="${'Pendiente ' + #numbers.formatDecimal(resumen.porcentajeAcumulado >= 100 ? 0 : 100 - resumen.porcentajeAcumulado, 1, 'POINT', 2, 'COMMA') + '%'}">Pendiente 0%</span></span>
+            </div>
         </div>
         <div><span>Anterior</span><strong th:text="${#numbers.formatDecimal(resumen.totalAnterior, 1, 'POINT', 2, 'COMMA')}">0,00</strong><small th:text="${#numbers.formatDecimal(resumen.porcentajeAnterior, 1, 'POINT', 2, 'COMMA') + ' %'}"></small></div>
         <div><span>Este certificado</span><strong th:text="${#numbers.formatDecimal(resumen.totalActual, 1, 'POINT', 2, 'COMMA')}">0,00</strong><small th:text="${#numbers.formatDecimal(resumen.porcentajeActual, 1, 'POINT', 2, 'COMMA')} + ' %'">0,00 %</small></div>

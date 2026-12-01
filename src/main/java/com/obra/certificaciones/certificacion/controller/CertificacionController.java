@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -38,8 +39,12 @@ public class CertificacionController {
     private final com.obra.certificaciones.certificacion.service.AjustesCertificacionService ajustesService;
 
     @GetMapping("/nueva")
-    public String nueva(@PathVariable Long ordenCompraId, Model model) {
-        cargarModeloFormulario(ordenCompraId, null, certificacionService.crearForm(ordenCompraId), model);
+    public String nueva(@PathVariable Long ordenCompraId,
+                        @RequestParam(required = false) Boolean porCantidad,
+                        Model model) {
+        NuevaCertificacionForm form = certificacionService.crearForm(ordenCompraId);
+        if (porCantidad != null) form.setPorCantidad(porCantidad);
+        cargarModeloFormulario(ordenCompraId, null, form, model);
         return "certificacion/form";
     }
 
@@ -78,19 +83,32 @@ public class CertificacionController {
 
     private void cargarModeloFormulario(Long ordenCompraId, Long certificacionId, NuevaCertificacionForm form, Model model) {
         OrdenCompra orden = ordenCompraService.obtener(ordenCompraId);
-        form.setPorCantidad(certificacionId == null ? orden.isPorCantidad() : certificacionService.obtener(certificacionId).isPorCantidad());
+        if (certificacionId != null) {
+            form.setPorCantidad(certificacionService.obtener(certificacionId).isPorCantidad());
+        }
         Map<Long, BigDecimal> porcentajesActualesForm = form.getItems().stream()
                 .collect(java.util.stream.Collectors.toMap(
                         item -> item.getItemOrdenCompraId(),
                         item -> item.getPorcentajeActual() == null ? BigDecimal.ZERO : item.getPorcentajeActual(),
                         (primero, segundo) -> segundo
                 ));
-        Map<Long, BigDecimal> anteriores = certificacionId == null
-                ? calculoService.porcentajesAcumuladosPorItem(ordenCompraId)
-                : calculoService.porcentajesAnterioresPorItem(ordenCompraId, certificacionId);
-        Map<Long, BigDecimal> posteriores = certificacionId == null
-                ? Map.of()
-                : calculoService.porcentajesPosterioresPorItem(ordenCompraId, certificacionId);
+        Map<Long, BigDecimal> anteriores;
+        Map<Long, BigDecimal> posteriores;
+        if (form.isPorCantidad()) {
+            anteriores = certificacionId == null
+                    ? calculoService.cantidadesAcumuladasPorItem(ordenCompraId)
+                    : calculoService.cantidadesAnterioresPorItem(ordenCompraId, certificacionId);
+            posteriores = certificacionId == null
+                    ? Map.of()
+                    : calculoService.cantidadesPosterioresPorItem(ordenCompraId, certificacionId);
+        } else {
+            anteriores = certificacionId == null
+                    ? calculoService.porcentajesAcumuladosPorItem(ordenCompraId)
+                    : calculoService.porcentajesAnterioresPorItem(ordenCompraId, certificacionId);
+            posteriores = certificacionId == null
+                    ? Map.of()
+                    : calculoService.porcentajesPosterioresPorItem(ordenCompraId, certificacionId);
+        }
         List<ItemNuevaCertificacionVista> itemsCertificables = orden.getItems().stream()
                 .filter(calculoService::esItemCertificable)
                 .sorted(ItemOrdenCompraComparators.POR_CODIGO_NATURAL)
@@ -98,11 +116,10 @@ public class CertificacionController {
                     BigDecimal actual = porcentajesActualesForm.getOrDefault(item.getId(), BigDecimal.ZERO);
                     BigDecimal anterior = anteriores.getOrDefault(item.getId(), BigDecimal.ZERO);
                     BigDecimal posterior = posteriores.getOrDefault(item.getId(), BigDecimal.ZERO);
-                    BigDecimal maximoActual = BigDecimal.valueOf(100).subtract(anterior).subtract(posterior).max(BigDecimal.ZERO);
-                    if (form.isPorCantidad()) {
-                        anterior = anterior.multiply(item.getCantidad()).divide(new BigDecimal("100"), 6, java.math.RoundingMode.HALF_UP);
-                        maximoActual = maximoActual.multiply(item.getCantidad()).divide(new BigDecimal("100"), 6, java.math.RoundingMode.HALF_UP);
-                    }
+                    BigDecimal baseContratada = form.isPorCantidad()
+                            ? (item.getCantidad() == null ? BigDecimal.ZERO : item.getCantidad())
+                            : BigDecimal.valueOf(100);
+                    BigDecimal maximoActual = baseContratada.subtract(anterior).subtract(posterior).max(BigDecimal.ZERO);
                     return new ItemNuevaCertificacionVista(item, anterior, maximoActual, actual);
                 })
                 .toList();

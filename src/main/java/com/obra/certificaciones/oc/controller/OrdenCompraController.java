@@ -166,10 +166,11 @@ public class OrdenCompraController {
     public String detalle(@PathVariable Long id, Model model) {
         OrdenCompra ordenCompra = ordenCompraService.obtener(id);
         Map<Long, BigDecimal> acumuladosPorItem = calculoService.porcentajesAcumuladosPorItem(id);
+        Map<Long, BigDecimal> montosAcumuladosPorItem = calculoService.montosAcumuladosPorItem(id);
         var itemsOrdenados = ordenCompra.getItems().stream()
                 .sorted(ItemOrdenCompraComparators.POR_CODIGO_NATURAL)
                 .toList();
-        var itemsResumen = calculoService.calcularResumenItems(itemsOrdenados, acumuladosPorItem);
+        var itemsResumen = calculoService.calcularResumenItems(itemsOrdenados, acumuladosPorItem, montosAcumuladosPorItem);
         var certificadosResumen = certificacionService.listarPorOrdenCompra(id).stream()
                 .map(certificacion -> {
                     var detalleCertificacion = calculoService.calcularDetalle(certificacion);
@@ -326,6 +327,9 @@ public class OrdenCompraController {
         Map<Long, Map<Long, BigDecimal>> acumuladosPorOrden = calculoService.porcentajesAcumuladosPorOrdenes(ordenes.stream()
                 .map(OrdenCompra::getId)
                 .toList());
+        Map<Long, Map<Long, BigDecimal>> montosPorOrden = calculoService.montosAcumuladosPorOrdenes(ordenes.stream()
+                .map(OrdenCompra::getId)
+                .toList());
         Map<Long, BigDecimal> avances = new HashMap<>();
         for (OrdenCompra orden : ordenes) {
             if (!orden.usaSeguimientoCertificacion()) {
@@ -333,6 +337,7 @@ public class OrdenCompraController {
                 continue;
             }
             Map<Long, BigDecimal> acumuladosItems = acumuladosPorOrden.getOrDefault(orden.getId(), Map.of());
+            Map<Long, BigDecimal> montosItems = montosPorOrden.getOrDefault(orden.getId(), Map.of());
             BigDecimal totalCertificable = BigDecimal.ZERO;
             BigDecimal totalCertificado = BigDecimal.ZERO;
             for (ItemOrdenCompra item : orden.getItems()) {
@@ -342,7 +347,8 @@ public class OrdenCompraController {
                 BigDecimal importe = item.getImporte() == null ? BigDecimal.ZERO : item.getImporte();
                 BigDecimal acumulado = acumuladosItems.getOrDefault(item.getId(), BigDecimal.ZERO);
                 totalCertificable = totalCertificable.add(importe);
-                totalCertificado = totalCertificado.add(calculoService.calcularMonto(importe, acumulado));
+                totalCertificado = totalCertificado.add(montosItems.getOrDefault(item.getId(),
+                        calculoService.calcularMonto(importe, acumulado)));
             }
             avances.put(orden.getId(), porcentaje(totalCertificado, totalCertificable));
         }

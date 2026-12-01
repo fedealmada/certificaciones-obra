@@ -1,0 +1,295 @@
+/* Ajustes compactos para las vistas del módulo de órdenes de compra. */
+html[data-theme] body.oc-detail-view main.oc-detail-page,
+html[data-theme] body.oc-item-history-view main,
+html[data-theme] body.oc-import-view main,
+html[data-theme] body.oc-list-view main {
+    font-size: .88rem;
+}
+
+html[data-theme] body.oc-detail-view .page-navigation,
+html[data-theme] body.oc-item-history-view .page-navigation,
+html[data-theme] body.oc-import-view .page-navigation,
+html[data-theme] body.oc-list-view .page-navigation {
+    margin-bottom: .55rem !important;
+    font-size: .76rem;
+}
+
+html[data-theme] body.oc-detail-view .document-header,
+html[data-theme] body.oc-item-history-view .document-header,
+html[data-theme] body.oc-form-page .document-header {
+    padding: .8rem 1rem !important;
+    margin-bottom: .8rem !important;
+    border-radius: 13px !important;
+}
+
+html[data-theme] body.oc-detail-view .document-header h1,
+html[data-theme] body.oc-item-history-view .document-header h1,
+html[data-theme] body.oc-form-page .document-header h1 {
+    font-size: 1.35rem !important;
+    line-height: 1.2;
+}
+
+html[data-theme] body.oc-detail-view .document-kicker,
+html[data-theme] body.oc-item-history-view .document-kicker,
+html[data-theme] body.oc-form-page .document-kicker { font-size: .67rem; }
+
+html[data-theme] body.oc-detail-view .document-subtitle,
+html[data-theme] body.oc-item-history-view .document-subtitle,
+html[data-theme] body.oc-form-page .document-subtitle { font-size: .78rem; }
+
+html[data-theme] body.oc-detail-view .document-actions { gap: .4rem !important; }
+html[data-theme] body.oc-detail-view .document-actions .btn,
+html[data-theme] body.oc-detail-view .document-actions form .btn {
+    min-height: 2rem;
+    padding: .35rem .58rem !important;
+    border-radius: .55rem !important;
+    font-size: .73rem !important;
+    font-weight: 600;
+}
+
+html[data-theme] body.oc-detail-view .delivery-status-pill,
+html[data-theme] body.oc-detail-view .tracking-chip,
+html[data-theme] body.oc-detail-view .category-chip {
+    min-height: 20px !important;
+    padding: 3px 7px !important;
+    border-radius: 6px !important;
+    font-size: 10px !important;
+}
+
+html[data-theme] body.oc-detail-view .oc-ticket {
+    margin-bottom: .8rem !important;
+    border-radius: 14px;
+}
+
+html[data-theme] body.oc-detail-view .ticket-top {
+    gap: .45rem;
+    padding: .7rem .85rem;
+}
+
+html[data-theme] body.oc-detail-view .ticket-info-cell {
+    gap: .55rem;
+    padding: .25rem .3rem;
+}
+
+html[data-theme] body.oc-detail-view .ticket-info-icon {
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: .55rem;
+    font-size: .82rem;
+}
+
+html[data-theme] body.oc-detail-view .ticket-info-cell > div > span { font-size: .66rem; }
+html[data-theme] body.oc-detail-view .ticket-info-cell strong { font-size: .82rem; }
+
+html[data-theme] body.oc-detail-view .ticket-summary-grid {
+    gap: .45rem;
+    padding: .65rem .85rem;
+}
+
+html[data-theme] body.oc-detail-view .ticket-total-main,
+html[data-theme] body.oc-detail-view .ticket-summary-card {
+    min-height: 0;
+    padding: .55rem .65rem !important;
+    border-radius: 10px !important;
+}
+
+html[data-theme] body.oc-detail-view .ticket-total-main > span,
+html[data-theme] body.oc-detail-view .ticket-summary-card > span { font-size: .65rem; }
+
+html[data-theme] body.oc-detail-view .ticket-total-main > strong,
+html[data-theme] body.oc-detail-view .ticket-summary-card > strong {
+    font-size: 1rem !important;
+    line-height: 1.2;
+    font-weight: 700 !important;
+}
+
+html[data-theme] body.oc-detail-view .oc-total-progress {
+    padding: .7rem .85rem !important;
+}
+
+html[data-theme] body.oc-detail-view .oc-total-progress-head span { font-size: .68rem; }
+html[data-theme] body.oc-detail-view .oc-total-progress-head strong {
+    font-size: 1.28rem !important;
+    font-weight: 700 !important;
+}
+html[data-theme] body.oc-detail-view .oc-total-progress-head small { font-size: .68rem; }
+html[data-theme] body.oc-detail-view .oc-total-progress-track { height: .58rem !important; }
+
+html[data-theme] body.oc-detail-view .ticket-note {
+    margin: .45rem .85rem .75rem;
+    padding: .55rem .7rem;
+    border-radius: 9px;
+    font-size: .76rem;
+}
+
+html[data-theme] body.oc-detail-view .panel-section,
+html[data-theme] body.oc-list-view .panel-section {
+    padding: .8rem !important;
+    margin-bottom: .8rem !important;
+    border-radius: 13px !important;
+}
+
+html[data-theme] body.oc-detail-view .section-title-row,
+html[data-theme] body.oc-list-view .section-title-row { margin-bottom: .55rem; }
+
+html[data-theme] body.oc-detail-view .section-title-row h2,
+html[data-theme] body.oc-list-view .section-title-row h2 {
+    font-size: .98rem !important;
+    font-weight: 680 !important;
+}
+
+html[data-theme] body.oc-detail-view .section-title-actions,
+html[data-theme] body.oc-list-view .section-title-actions { gap: .35rem; }
+
+html[data-theme] body.oc-detail-view .oc-items-table {
+    width: 100% !important;
+    min-width: 1120px !important;
+    table-layout: fixed !important;
+    font-size: .72rem !important;
+}
+
+html[data-theme] body.oc-detail-view .oc-items-table th,
+html[data-theme] body.oc-detail-view .oc-items-table td {
+    min-width: 0 !important;
+    padding: .42rem .35rem !important;
+    vertical-align: middle !important;
+    overflow-wrap: anywhere;
+}
+
+html[data-theme] body.oc-detail-view .oc-items-table thead th {
+    font-size: .64rem !important;
+    line-height: 1.2;
+    white-space: normal !important;
+}
+
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(1),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(1) { width: 5% !important; }
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(2),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(2) { width: 23% !important; }
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(3),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(3) { width: 7% !important; }
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(4),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(4) { width: 5% !important; }
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(5),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(5) { width: 7% !important; }
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(6),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(6) { width: 8% !important; }
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(7),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(7) { width: 9% !important; }
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(8),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(8) { width: 7% !important; }
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(9),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(9) { width: 8% !important; }
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(10),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(10) { width: 8% !important; }
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(11),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(11) { width: 7% !important; }
+html[data-theme] body.oc-detail-view .oc-items-table th:nth-child(12),
+html[data-theme] body.oc-detail-view .oc-items-table td:nth-child(12) { width: 6% !important; }
+
+html[data-theme] body.oc-detail-view .oc-items-table .item-detail-cell { font-size: .72rem; line-height: 1.3; }
+html[data-theme] body.oc-detail-view .oc-items-table .table-icon-action,
+html[data-theme] body.oc-detail-view .oc-items-table .btn-sm {
+    min-height: 1.8rem;
+    padding: .28rem .42rem;
+    font-size: .7rem;
+}
+html[data-theme] body.oc-detail-view .oc-items-table .progress-thin { min-width: 54px; height: .34rem; }
+html[data-theme] body.oc-detail-view .oc-items-table .oc-progress-number { font-size: .65rem; }
+
+html[data-theme] body.oc-list-view .form-label,
+html[data-theme] body.oc-import-view .form-label { margin-bottom: .25rem; font-size: .72rem; }
+html[data-theme] body.oc-list-view .form-control,
+html[data-theme] body.oc-list-view .form-select,
+html[data-theme] body.oc-import-view .form-control,
+html[data-theme] body.oc-import-view .form-select {
+    min-height: 2.05rem !important;
+    padding: .34rem .6rem !important;
+    border-radius: .55rem !important;
+    font-size: .78rem !important;
+}
+
+html[data-theme] body.oc-list-view .btn,
+html[data-theme] body.oc-import-view .btn {
+    padding: .36rem .62rem;
+    border-radius: .55rem;
+    font-size: .75rem;
+}
+
+html[data-theme] body.oc-list-view .oc-list-table {
+    min-width: 1080px !important;
+    font-size: .73rem !important;
+}
+html[data-theme] body.oc-list-view .oc-list-table thead th,
+html[data-theme] body.oc-list-view .oc-list-table tbody tr > * { padding: .46rem .32rem !important; }
+html[data-theme] body.oc-list-view .oc-list-table thead th { font-size: .64rem !important; }
+html[data-theme] body.oc-list-view .oc-progress { height: .34rem !important; }
+html[data-theme] body.oc-list-view .oc-progress-legend { gap: .3rem .7rem; font-size: .67rem; }
+html[data-theme] body.oc-list-view .oc-progress-legend i { width: 8px; height: 8px; }
+
+html[data-theme] body.oc-form-page form > .row { border-radius: 12px !important; }
+html[data-theme] body.oc-form-page .form-label { font-size: .72rem; }
+html[data-theme] body.oc-form-page .oc-form-table th,
+html[data-theme] body.oc-form-page .oc-form-table td { padding: .27rem .22rem !important; }
+html[data-theme] body.oc-form-page .oc-form-table .form-control,
+html[data-theme] body.oc-form-page .oc-form-table .form-select { font-size: .69rem !important; }
+
+html[data-theme] body.oc-import-view .import-order-card {
+    padding: .75rem !important;
+    border-radius: 12px !important;
+}
+html[data-theme] body.oc-import-view .import-preview-table { font-size: .72rem; }
+html[data-theme] body.oc-import-view .import-preview-table th,
+html[data-theme] body.oc-import-view .import-preview-table td { padding: .35rem .32rem !important; }
+
+html[data-theme] body.oc-item-history-view .metric-card {
+    min-height: 0;
+    padding: .7rem .8rem !important;
+    border-radius: 11px !important;
+}
+html[data-theme] body.oc-item-history-view .metric-value { font-size: 1.12rem !important; }
+html[data-theme] body.oc-item-history-view table { font-size: .75rem; }
+html[data-theme] body.oc-item-history-view table th,
+html[data-theme] body.oc-item-history-view table td { padding: .42rem .48rem !important; }
+
+/* Night theme keeps OC progress state colors and the normal gradient treatment. */
+html:root[data-theme="dark"][data-bs-theme="dark"] body.oc-detail-view .oc-total-progress-fill:not(.is-material) {
+    background: linear-gradient(90deg, #8db8ff 0%, #7b8df1 58%, #42d49a 100%) !important;
+    box-shadow: 0 0 10px rgba(106, 160, 255, .25) !important;
+}
+html:root[data-theme="dark"][data-bs-theme="dark"] body.oc-detail-view .oc-total-progress-fill.is-material {
+    background: linear-gradient(90deg, #f3b75b 0%, #6da8ff 58%, #42d49a 100%) !important;
+    box-shadow: 0 0 10px rgba(109, 168, 255, .22) !important;
+}
+html:root[data-theme="dark"][data-bs-theme="dark"] body.oc-detail-view .oc-progress .progress-bar {
+    background: linear-gradient(90deg, #78a9ff, #5790f2) !important;
+}
+html:root[data-theme="dark"][data-bs-theme="dark"] body.oc-detail-view .oc-progress .progress-bar.is-warning {
+    background: linear-gradient(90deg, #ffbd69, #f98737) !important;
+}
+html:root[data-theme="dark"][data-bs-theme="dark"] body.oc-detail-view .oc-progress .progress-bar.is-primary {
+    background: linear-gradient(90deg, #91baff, #5f92f4) !important;
+}
+html:root[data-theme="dark"][data-bs-theme="dark"] body.oc-detail-view .oc-progress .progress-bar.is-complete {
+    background: linear-gradient(90deg, #68d69a, #35b878) !important;
+}
+html:root[data-theme="dark"][data-bs-theme="dark"] body.oc-detail-view .oc-progress .progress-bar.is-empty {
+    background: transparent !important;
+}
+html:root[data-theme="dark"][data-bs-theme="dark"] body.oc-list-view .oc-list-table .oc-progress .progress-bar.is-current-fortnight {
+    background: linear-gradient(90deg, #d5a7ff, #a96cf0) !important;
+}
+html:root[data-theme="dark"][data-bs-theme="dark"] body.oc-list-view .oc-list-table .oc-progress .progress-bar.is-pending {
+    background: linear-gradient(90deg, #7fe0a1, #38bd71) !important;
+}
+html:root[data-theme="dark"][data-bs-theme="dark"] body.oc-list-view .oc-list-table .oc-progress .progress-bar.is-complete {
+    background: linear-gradient(90deg, #ff9595, #e95757) !important;
+}
+
+@media (max-width: 767.98px) {
+    html[data-theme] body.oc-detail-view .document-actions { justify-content: flex-start; }
+    html[data-theme] body.oc-detail-view .ticket-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html[data-theme] body.oc-detail-view .oc-items-table { min-width: 1050px !important; }
+    html[data-theme] body.oc-detail-view .oc-detail-card { margin-bottom: .65rem !important; }
+    html[data-theme] body.oc-list-view .section-title-row { align-items: flex-start; gap: .5rem; }
+}

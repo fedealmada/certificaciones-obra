@@ -73,6 +73,9 @@ public class ReporteService {
         Map<Long, Map<Long, BigDecimal>> acumuladosPorOrden = calculoService.porcentajesAcumuladosPorOrdenes(ordenes.stream()
                 .map(OrdenCompra::getId)
                 .toList());
+        Map<Long, Map<Long, BigDecimal>> montosAcumuladosPorOrden = calculoService.montosAcumuladosPorOrdenes(ordenes.stream()
+                .map(OrdenCompra::getId)
+                .toList());
         for (EstadoRecepcionMaterial estado : estadosEntregaPorOrden.values()) {
             if (estado == EstadoRecepcionMaterial.PENDIENTE) {
                 entregasPendientes++;
@@ -90,7 +93,8 @@ public class ReporteService {
 
             List<ItemOrdenCompraResumen> resumenes = calculoService.calcularResumenItems(
                     orden.getItems(),
-                    acumuladosPorOrden.getOrDefault(orden.getId(), Map.of()));
+                    acumuladosPorOrden.getOrDefault(orden.getId(), Map.of()),
+                    montosAcumuladosPorOrden.getOrDefault(orden.getId(), Map.of()));
             for (ItemOrdenCompraResumen resumen : resumenes) {
                 BigDecimal importe = resumen.itemOrdenCompra().getImporte() == null ? BigDecimal.ZERO : resumen.itemOrdenCompra().getImporte();
                 CategoriaItem categoria = resumen.itemOrdenCompra().getCategoria();
