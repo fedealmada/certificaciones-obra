@@ -16,6 +16,7 @@ public class MovimientoDepositoForm {
     private String responsable;
     private Long trabajadorId;
     private String trabajadorNombre;
+    private String contratista;
     private String destino;
     private String observacion;
     private boolean requiereDevolucion;

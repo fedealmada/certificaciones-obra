@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/theme-init :: init}"></th:block>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Análisis de materiales</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css(v='20260730-dark2')}" rel="stylesheet">
+    <link th:href="@{/css/theme.css(v='20260731-night-reset')}" rel="stylesheet">
+    <link th:href="@{/css/design-system.css(v='20260801-doc-folder-page')}" rel="stylesheet">
+    <link th:href="@{/css/night.css(v='20261025-2')}" rel="stylesheet">
+    <link th:href="@{/css/responsive-tables.css(v='20261025-1')}" rel="stylesheet">
+    <link th:href="@{/css/material-analysis.css(v='20261204-1')}" rel="stylesheet">
+    <script th:src="@{/js/design-system.js(v='20261025-tables')}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="container material-analysis-page">
+    <div class="page-navigation mb-3"><a th:href="@{/}"><i class="bi bi-house"></i> Inicio</a><i class="bi bi-chevron-right"></i><a th:href="@{/materiales}">Entregas</a><i class="bi bi-chevron-right"></i><span>Análisis</span></div>
+
+    <header class="material-analysis-hero">
+        <div><div class="document-kicker">Control de consumo y abastecimiento</div><h1>Análisis de materiales</h1><p th:text="${analisis.obra}">Obra activa</p></div>
+        <nav class="material-analysis-actions" aria-label="Accesos de materiales">
+            <a class="btn btn-outline-secondary" th:href="@{/materiales}"><i class="bi bi-truck"></i> Entregas</a>
+            <a class="btn btn-outline-secondary" th:href="@{/deposito}"><i class="bi bi-boxes"></i> Depósito</a>
+            <a class="btn btn-outline-secondary" th:href="@{/catalogo-materiales}"><i class="bi bi-archive"></i> Catálogo</a>
+        </nav>
+    </header>
+
+    <section class="panel-section material-analysis-filter">
+        <form method="get" th:action="@{/materiales/analisis}" class="row g-2 align-items-end">
+            <div class="col-6 col-lg-2"><label class="form-label" for="desde">Desde</label><input class="form-control" id="desde" name="desde" type="date" th:value="${analisis.desde}"></div>
+            <div class="col-6 col-lg-2"><label class="form-label" for="hasta">Hasta</label><input class="form-control" id="hasta" name="hasta" type="date" th:value="${analisis.hasta}"></div>
+            <div class="col-12 col-lg-3"><label class="form-label" for="proveedorId">Contratista / proveedor OC</label><select class="form-select" id="proveedorId" name="proveedorId"><option value="">Todos</option><option th:each="prov : ${analisis.proveedores}" th:value="${prov.id}" th:selected="${prov.id == analisis.proveedorSeleccionado}" th:text="${prov.nombre}">Proveedor</option></select></div>
+            <div class="col-12 col-lg-3"><label class="form-label" for="material">Material</label><input class="form-control" id="material" name="material" th:value="${analisis.busqueda}" placeholder="Buscar por nombre o detalle"></div>
+            <div class="col-12 col-lg-2 d-flex gap-2"><button class="btn btn-primary flex-grow-1" type="submit"><i class="bi bi-funnel"></i> Aplicar</button><a class="btn btn-outline-secondary" th:href="@{/materiales/analisis}" title="Limpiar filtros" aria-label="Limpiar filtros"><i class="bi bi-arrow-counterclockwise"></i></a></div>
+        </form>
+        <div class="analysis-filter-note"><i class="bi bi-info-circle"></i> Las recepciones se atribuyen al proveedor de la OC. Para analizar el consumo por contratista, asignalo al registrar cada salida del depósito; los movimientos anteriores sin ese dato se muestran como “Sin asignar”.</div>
+    </section>
+
+    <section class="material-analysis-kpis" aria-label="Indicadores del período">
+        <article class="material-kpi"><span class="material-kpi-icon is-purple"><i class="bi bi-box-arrow-up-right"></i></span><div><small>Movimientos de consumo</small><strong th:text="${analisis.salidasConsumo}">0</strong><span>salidas sin devolución</span></div></article>
+        <article class="material-kpi"><span class="material-kpi-icon is-blue"><i class="bi bi-box-seam"></i></span><div><small>Materiales utilizados</small><strong th:text="${analisis.materialesConsumidos}">0</strong><span>insumos distintos</span></div></article>
+        <article class="material-kpi"><span class="material-kpi-icon is-green"><i class="bi bi-currency-dollar"></i></span><div><small>Importe recibido estimado</small><strong th:text="${'$ ' + #numbers.formatDecimal(analisis.importeRecibido, 1, 'POINT', 2, 'COMMA')}">$ 0,00</strong><span>según precio unitario de la OC</span></div></article>
+        <article class="material-kpi"><span class="material-kpi-icon is-amber"><i class="bi bi-arrow-return-left"></i></span><div><small>Préstamos pendientes</small><strong th:text="${analisis.prestamosPendientes}">0</strong><span>salidas que requieren devolución</span></div></article>
+    </section>
+
+    <div class="material-analysis-grid">
+        <section class="panel-section analysis-panel analysis-monthly">
+            <div class="analysis-panel-heading"><div><span class="analysis-eyebrow">Tendencia</span><h2>Consumo por mes</h2></div><span class="analysis-period" th:text="${#temporals.format(analisis.desde, 'dd/MM/yyyy') + ' — ' + #temporals.format(analisis.hasta, 'dd/MM/yyyy')}">Período</span></div>
+            <p class="analysis-caption">Salidas de depósito sin devolución. Cada unidad se compara dentro de su propia escala.</p>
+            <div class="analysis-empty" th:if="${analisis.mensual.isEmpty()}"><i class="bi bi-bar-chart-line"></i><span>No hay salidas de consumo registradas para estos filtros.</span></div>
+            <div class="monthly-usage-list" th:unless="${analisis.mensual.isEmpty()}">
+                <div class="monthly-usage-row" th:each="fila : ${analisis.mensual}"><div class="monthly-usage-label"><strong th:text="${fila.mes}">Mes</strong><span th:text="${fila.unidad}">Unidad</span></div><div class="monthly-usage-track"><span th:style="|width:${fila.porcentaje}%|"></span></div><strong class="monthly-usage-value" th:text="${#numbers.formatDecimal(fila.cantidad, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
+            </div>
+        </section>
+
+        <section class="panel-section analysis-panel analysis-contractors">
+            <div class="analysis-panel-heading"><div><span class="analysis-eyebrow">Abastecimiento</span><h2>Recepciones por contratista</h2></div><i class="bi bi-people analysis-heading-icon"></i></div>
+            <p class="analysis-caption">Importe calculado con la cantidad recibida y el precio unitario de la OC.</p>
+            <div class="analysis-empty" th:if="${analisis.contratistas.isEmpty()}"><i class="bi bi-inbox"></i><span>No hay recepciones para estos filtros.</span></div>
+            <div class="table-responsive" th:unless="${analisis.contratistas.isEmpty()}"><table class="table analysis-table mb-0"><thead><tr><th>Contratista</th><th class="text-end">OC</th><th class="text-end">Recepciones</th><th class="text-end">Renglones</th><th class="text-end">Importe recibido</th></tr></thead><tbody><tr th:each="fila : ${analisis.contratistas}"><td th:text="${fila.proveedor}">Proveedor</td><td class="text-end" th:text="${fila.ordenes}">0</td><td class="text-end" th:text="${fila.recepciones}">0</td><td class="text-end" th:text="${fila.lineas}">0</td><td class="text-end analysis-money" th:text="${'$ ' + #numbers.formatDecimal(fila.importe, 1, 'POINT', 2, 'COMMA')}">$ 0,00</td></tr></tbody></table></div>
+        </section>
+
+        <section class="panel-section analysis-panel">
+            <div class="analysis-panel-heading"><div><span class="analysis-eyebrow">Detalle de uso</span><h2>Materiales más utilizados</h2></div><i class="bi bi-bar-chart-steps analysis-heading-icon"></i></div>
+            <div class="analysis-empty" th:if="${analisis.materialesMasUsados.isEmpty()}"><i class="bi bi-box"></i><span>No hay consumo registrado para este período.</span></div>
+            <div class="table-responsive" th:unless="${analisis.materialesMasUsados.isEmpty()}"><table class="table analysis-table mb-0"><thead><tr><th>Material</th><th class="text-end">Cantidad retirada</th><th class="text-end">Salidas</th><th class="text-end">Stock actual</th></tr></thead><tbody><tr th:each="fila : ${analisis.materialesMasUsados}"><td><strong th:text="${fila.nombre}">Material</strong><small th:text="${fila.unidad}">Unidad</small></td><td class="text-end" th:text="${#numbers.formatDecimal(fila.cantidad, 1, 'POINT', 2, 'COMMA') + ' ' + fila.unidad}">0</td><td class="text-end" th:text="${fila.movimientos}">0</td><td class="text-end" th:text="${#numbers.formatDecimal(fila.stock, 1, 'POINT', 2, 'COMMA') + ' ' + fila.unidad}">0</td></tr></tbody></table></div>
+        </section>
+
+        <section class="panel-section analysis-panel">
+            <div class="analysis-panel-heading"><div><span class="analysis-eyebrow">Distribución</span><h2>Uso por destino</h2></div><i class="bi bi-geo-alt analysis-heading-icon"></i></div>
+            <div class="analysis-empty" th:if="${analisis.destinos.isEmpty()}"><i class="bi bi-geo"></i><span>Los retiros todavía no tienen destino cargado.</span></div>
+            <div class="analysis-ranking" th:unless="${analisis.destinos.isEmpty()}"><div class="analysis-rank-row" th:each="fila,st : ${analisis.destinos}"><span class="analysis-rank-number" th:text="${st.count}">1</span><div><strong th:text="${fila.nombre}">Destino</strong><small th:text="${fila.movimientos + ' salidas · ' + fila.unidad}">0</small></div><b th:text="${#numbers.formatDecimal(fila.cantidad, 1, 'POINT', 2, 'COMMA')}">0</b></div></div>
+        </section>
+
+        <section class="panel-section analysis-panel">
+            <div class="analysis-panel-heading"><div><span class="analysis-eyebrow">Responsables</span><h2>Retiros por persona</h2></div><i class="bi bi-person-check analysis-heading-icon"></i></div>
+            <div class="analysis-empty" th:if="${analisis.personas.isEmpty()}"><i class="bi bi-person"></i><span>No hay retiros con persona asignada en este período.</span></div>
+            <div class="analysis-ranking" th:unless="${analisis.personas.isEmpty()}"><div class="analysis-rank-row" th:each="fila,st : ${analisis.personas}"><span class="analysis-rank-number" th:text="${st.count}">1</span><div><strong th:text="${fila.nombre}">Persona</strong><small th:text="${fila.movimientos + ' salidas · ' + fila.unidad}">0</small></div><b th:text="${#numbers.formatDecimal(fila.cantidad, 1, 'POINT', 2, 'COMMA')}">0</b></div></div>
+        </section>
+
+        <section class="panel-section analysis-panel">
+            <div class="analysis-panel-heading"><div><span class="analysis-eyebrow">Consumo consolidado</span><h2>Total utilizado por unidad</h2></div><i class="bi bi-rulers analysis-heading-icon"></i></div>
+            <div class="analysis-empty" th:if="${analisis.consumoPorUnidad.isEmpty()}"><i class="bi bi-box"></i><span>No hay salidas de consumo registradas.</span></div>
+            <div class="analysis-ranking" th:unless="${analisis.consumoPorUnidad.isEmpty()}"><div class="analysis-rank-row" th:each="fila,st : ${analisis.consumoPorUnidad}"><span class="analysis-rank-number" th:text="${st.count}">1</span><div><strong th:text="${fila.unidad}">Unidad</strong><small th:text="${fila.movimientos + ' salidas registradas'}">0</small></div><b th:text="${#numbers.formatDecimal(fila.cantidad, 1, 'POINT', 2, 'COMMA') + ' ' + fila.unidad}">0</b></div></div>
+        </section>
+
+        <section class="panel-section analysis-panel">
+            <div class="analysis-panel-heading"><div><span class="analysis-eyebrow">Atribución de consumo</span><h2>Uso por contratista</h2></div><i class="bi bi-person-workspace analysis-heading-icon"></i></div>
+            <div class="analysis-empty" th:if="${analisis.consumoPorContratista.isEmpty()}"><i class="bi bi-people"></i><span>No hay consumo registrado para este período.</span></div>
+            <div class="analysis-ranking" th:unless="${analisis.consumoPorContratista.isEmpty()}"><div class="analysis-rank-row" th:each="fila,st : ${analisis.consumoPorContratista}"><span class="analysis-rank-number" th:text="${st.count}">1</span><div><strong th:text="${fila.nombre}">Contratista</strong><small th:text="${fila.movimientos + ' salidas · ' + fila.unidad}">0</small></div><b th:text="${#numbers.formatDecimal(fila.cantidad, 1, 'POINT', 2, 'COMMA') + ' ' + fila.unidad}">0</b></div></div>
+        </section>
+    </div>
+
+    <section class="panel-section analysis-panel analysis-movement-panel">
+        <div class="analysis-panel-heading"><div><span class="analysis-eyebrow">Detalle de abastecimiento</span><h2>Materiales recibidos</h2><p class="analysis-caption">Valorización estimada con el precio unitario de cada renglón de la OC.</p></div><span class="section-total-pill" th:text="${analisis.lineasRecibidas + ' renglones'}">0 renglones</span></div>
+        <div class="analysis-empty" th:if="${analisis.recepcionesDetalle.isEmpty()}"><i class="bi bi-inbox"></i><span>No hay materiales recibidos para este período y filtros.</span></div>
+        <div class="table-responsive" th:unless="${analisis.recepcionesDetalle.isEmpty()}"><table class="table analysis-table analysis-movement-table mb-0"><thead><tr><th>Fecha</th><th>Contratista</th><th>OC</th><th>Remito</th><th>Material</th><th class="text-end">Cantidad recibida</th><th class="text-end">Importe estimado</th></tr></thead><tbody><tr th:each="fila : ${analisis.recepcionesDetalle}"><td class="text-nowrap" th:text="${#temporals.format(fila.fecha, 'dd/MM/yyyy')}">Fecha</td><td th:text="${fila.proveedor}">Proveedor</td><td th:text="${fila.oc}">OC</td><td th:text="${fila.remito}">Remito</td><td th:text="${fila.material}">Material</td><td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(fila.cantidad, 1, 'POINT', 2, 'COMMA') + ' ' + fila.unidad}">0</td><td class="text-end analysis-money" th:text="${'$ ' + #numbers.formatDecimal(fila.importe, 1, 'POINT', 2, 'COMMA')}">$ 0,00</td></tr></tbody></table></div>
+    </section>
+
+    <section class="panel-section analysis-panel analysis-movement-panel">
+        <div class="analysis-panel-heading"><div><span class="analysis-eyebrow">Trazabilidad</span><h2>Movimientos del período</h2><p class="analysis-caption">Se muestran hasta 150 movimientos según los filtros aplicados.</p></div><span class="section-total-pill" th:text="${analisis.totalMovimientos + ' movimientos'}">0 movimientos</span></div>
+        <div class="analysis-empty" th:if="${analisis.movimientos.isEmpty()}"><i class="bi bi-inbox"></i><span>No hay movimientos para mostrar.</span></div>
+        <div class="table-responsive" th:unless="${analisis.movimientos.isEmpty()}"><table class="table analysis-table analysis-movement-table mb-0"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Material</th><th class="text-end">Cantidad</th><th>Contratista</th><th>Proveedor OC</th><th>OC</th><th>Persona</th><th>Destino / trabajo</th><th>Devolución</th></tr></thead><tbody><tr th:each="fila : ${analisis.movimientos}"><td class="text-nowrap" th:text="${fila.fecha == null ? '—' : #temporals.format(fila.fecha, 'dd/MM/yyyy')}">Fecha</td><td><span class="analysis-type-chip" th:classappend="${fila.tipo == 'Salida' ? ' is-out' : (fila.tipo == 'Entrada' ? ' is-in' : '')}" th:text="${fila.tipo}">Tipo</span></td><td th:text="${fila.material}">Material</td><td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(fila.cantidad, 1, 'POINT', 2, 'COMMA') + ' ' + fila.unidad}">0</td><td th:text="${fila.contratista}">Contratista</td><td th:text="${fila.proveedor}">Proveedor</td><td th:text="${fila.oc}">OC</td><td th:text="${fila.persona}">Persona</td><td th:text="${fila.destino}">Destino</td><td th:text="${fila.devolucion}">—</td></tr></tbody></table></div>
+    </section>
+    <footer class="analysis-footnote"><i class="bi bi-exclamation-circle"></i> Las cantidades pueden usar unidades distintas, por eso el total de cantidad es orientativo y los gráficos se separan por unidad. El importe refleja recepciones valorizadas por el precio unitario de la OC; el sistema no calcula aún el costo de cada retiro del depósito.</footer>
+</main>
+</body>
+</html>

@@ -76,6 +76,8 @@ html[data-theme] body.oc-labels .oc-list-table .oc-col-certificados { width: 12%
 html[data-theme] body.oc-labels .oc-list-table .oc-col-acciones { width: 7% !important; }
 html[data-theme] body.oc-labels .oc-list-table .oc-last-certificate { display: flex; flex-direction: column; line-height: 1.2; }
 html[data-theme] body.oc-labels .oc-list-table .oc-last-certificate small { color: var(--label-muted, #64748b); margin-top: 0.2rem; }
+html[data-theme] body.oc-labels .oc-list-table .oc-last-certificate small.is-stale { color: #c62828 !important; font-weight: 700; }
+html[data-theme] body.oc-labels .oc-list-table .oc-last-certificate small.is-recent { color: #7c3aed !important; font-weight: 700; }
 html[data-theme] body.oc-labels .oc-list-table thead th,
 html[data-theme] body.oc-labels .oc-list-table tbody tr > * { min-width: 0 !important; padding: 12px 6px !important; }
 html[data-theme] body.oc-labels .oc-list-table .oc-list-rubros {

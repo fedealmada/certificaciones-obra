@@ -223,6 +223,7 @@ public class DepositoService {
         devolucion.setMovimientoOrigenId(salida.getId());
         devolucion.setTrabajadorId(salida.getTrabajadorId());
         devolucion.setTrabajadorNombre(salida.getTrabajadorNombre());
+        devolucion.setContratista(salida.getContratista());
         devolucion.setResponsable(StringUtils.hasText(form.getResponsable()) ? form.getResponsable() : salida.getResponsable());
         devolucion.setDestino(salida.getDestino());
 
@@ -242,6 +243,7 @@ public class DepositoService {
         form.setResponsable(movimiento.getResponsable());
         form.setTrabajadorId(movimiento.getTrabajadorId());
         form.setTrabajadorNombre(movimiento.getTrabajadorNombre());
+        form.setContratista(movimiento.getContratista());
         form.setDestino(movimiento.getDestino());
         form.setObservacion(movimiento.getObservacion());
         form.setRequiereDevolucion(movimiento.isRequiereDevolucion());
@@ -424,6 +426,7 @@ public class DepositoService {
         movimiento.setResponsable(form.getResponsable());
         movimiento.setTrabajadorId(trabajador == null ? null : trabajador.getId());
         movimiento.setTrabajadorNombre(trabajador == null ? form.getTrabajadorNombre() : trabajador.getNombre());
+        movimiento.setContratista(StringUtils.hasText(form.getContratista()) ? form.getContratista().trim() : null);
         movimiento.setDestino(form.getDestino());
         movimiento.setObservacion(form.getObservacion());
         movimiento.setRequiereDevolucion(form.getTipo() == TipoMovimientoDeposito.SALIDA && form.isRequiereDevolucion());

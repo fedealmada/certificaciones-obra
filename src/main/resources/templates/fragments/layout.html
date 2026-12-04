@@ -31,6 +31,7 @@
             <a class="nav-link" th:if="${configuracion.activo('modulo.calendario')}" th:href="@{/calendario}" title="Calendario"><i class="bi bi-calendar2-week"></i><span>Calendario</span></a>
             <a class="nav-link" th:if="${configuracion.activo('modulo.tareas')}" th:href="@{/tareas}" title="Tareas"><i class="bi bi-journal-text"></i><span>Tareas</span></a>
             <a class="nav-link" th:if="${configuracion.activo('modulo.materiales')}" th:href="@{/materiales}" title="Entregas"><i class="bi bi-truck"></i><span>Entregas</span></a>
+            <a class="nav-link" th:if="${configuracion.activo('modulo.materiales')}" th:href="@{/materiales/analisis}" title="Análisis de materiales"><i class="bi bi-bar-chart-line"></i><span>Análisis mat.</span></a>
             <a class="nav-link" th:if="${configuracion.activo('modulo.asistencia')}" th:href="@{/asistencia}" title="Asistencia"><i class="bi bi-person-check"></i><span>Asistencia</span></a>
             <div class="app-nav-section"><span>Panol</span></div>
             <a class="nav-link" th:if="${configuracion.activo('modulo.deposito')}" th:href="@{/deposito}" title="Deposito"><i class="bi bi-boxes"></i><span>Deposito</span></a>

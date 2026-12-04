@@ -35,6 +35,7 @@
         <div><span>Fecha salida</span><strong th:text="${#temporals.format(movimiento.fecha, 'dd/MM/yyyy')}">01/01/2026</strong></div>
         <div><span>Cantidad</span><strong th:text="${#numbers.formatDecimal(movimiento.cantidad, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
         <div><span>Persona</span><strong th:text="${movimiento.trabajadorNombre ?: (movimiento.responsable ?: '-')}">-</strong></div>
+        <div><span>Contratista</span><strong th:text="${movimiento.contratista ?: '-'}">-</strong></div>
         <div><span>Destino</span><strong th:text="${movimiento.destino ?: '-'}">-</strong></div>
     </section>
 

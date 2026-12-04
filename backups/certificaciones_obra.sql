@@ -262,7 +262,7 @@ CREATE TABLE `certificacion` (
   PRIMARY KEY (`id`),
   KEY `FK8v5msi0r4n594mi7gm7qb3c5x` (`orden_compra_id`),
   CONSTRAINT `FK8v5msi0r4n594mi7gm7qb3c5x` FOREIGN KEY (`orden_compra_id`) REFERENCES `orden_compra` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=306 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=312 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -556,7 +556,7 @@ INSERT INTO `certificacion` VALUES
 (287,'2026-09-29',1,'',233,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
 (288,'2026-10-13',2,'',233,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
 (289,'2026-09-22',1,'',256,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
-(290,'2026-10-13',2,'',256,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
+(290,'2026-10-13',2,'',256,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-12-04'),
 (291,'2026-10-13',1,'',267,NULL,'',12,'',20167.900000,20167.900000,'2026-08','2026-08',NULL,5.0000,'',NULL),
 (292,'2026-07-17',3,'',111,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
 (293,'2026-08-05',4,'',111,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
@@ -569,9 +569,15 @@ INSERT INTO `certificacion` VALUES
 (300,'2026-11-12',1,'',279,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0',NULL),
 (301,'2026-10-27',2,'',267,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'','2026-12-01'),
 (302,'2026-11-06',3,'',267,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'','2026-12-01'),
-(303,'2026-11-30',4,'',267,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'','2026-12-01'),
+(303,'2026-11-24',4,'',267,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'','2026-12-04'),
 (304,'2026-10-26',2,'',238,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-01'),
-(305,'2026-11-24',3,'',238,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-01');
+(305,'2026-11-24',3,'',238,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-01'),
+(306,'2026-10-28',3,'',256,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'','2026-12-04'),
+(307,'2026-11-06',4,'',256,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'','2026-12-04'),
+(308,'2026-11-28',5,'',256,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'','2026-12-04'),
+(309,'2026-10-28',3,'',233,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-04'),
+(310,'2026-11-11',4,'',233,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-04'),
+(311,'2026-11-24',5,'',233,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-04');
 /*!40000 ALTER TABLE `certificacion` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -893,7 +899,7 @@ CREATE TABLE `item_certificacion` (
   KEY `FKaan68xur1an6dxksfsc1vf71` (`item_orden_compra_id`),
   CONSTRAINT `FKaan68xur1an6dxksfsc1vf71` FOREIGN KEY (`item_orden_compra_id`) REFERENCES `item_orden_compra` (`id`),
   CONSTRAINT `FKsm8lnil2mrk0drxbst234t3k6` FOREIGN KEY (`certificacion_id`) REFERENCES `certificacion` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=552 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=569 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1361,10 +1367,6 @@ INSERT INTO `item_certificacion` VALUES
 (505,33.34,286,662,NULL),
 (506,9.23,287,721,NULL),
 (507,5.32,288,721,NULL),
-(508,8.33,289,765,NULL),
-(509,8.33,289,766,NULL),
-(510,8.33,290,765,NULL),
-(511,8.33,290,766,NULL),
 (512,8.33,291,791,1.000000),
 (513,8.33,291,792,1.000000),
 (514,10.00,292,305,NULL),
@@ -1399,11 +1401,24 @@ INSERT INTO `item_certificacion` VALUES
 (544,8.33,301,792,1.000000),
 (545,8.33,302,791,1.000000),
 (546,8.33,302,792,1.000000),
-(547,8.33,303,791,1.000000),
-(548,8.33,303,792,1.000000),
 (549,33.33,304,738,NULL),
 (550,33.34,305,738,NULL),
-(551,25.00,298,859,1.000000);
+(551,25.00,298,859,1.000000),
+(552,8.33,303,791,1.000000),
+(553,8.33,303,792,1.000000),
+(556,8.33,289,765,NULL),
+(557,8.33,289,766,NULL),
+(558,8.33,290,765,NULL),
+(559,8.33,290,766,NULL),
+(560,8.33,306,765,1.000000),
+(561,8.33,306,766,1.000000),
+(562,8.33,307,765,1.000000),
+(563,8.33,307,766,1.000000),
+(564,8.33,308,765,1.000000),
+(565,8.33,308,766,1.000000),
+(566,6.59,309,721,NULL),
+(567,7.33,310,721,NULL),
+(568,8.31,311,721,NULL);
 /*!40000 ALTER TABLE `item_certificacion` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1532,8 +1547,8 @@ INSERT INTO `item_orden_compra` VALUES
 (2,38.68,'MANO_OBRA','Construcción de Contrapiso en balcon de P1 y Techo de balcones Fachadas Este y Oeste.',773600.00,'450.1',20000.00,NULL,'m2',2,657,NULL,NULL,1,NULL),
 (3,38.68,'MANO_OBRA','Construcción de Carpeta en bal con de P1 y Techo de balcones Fachadas: Este y Oeste.',696240.00,'450.2',18000.00,NULL,'m2',2,657,NULL,NULL,1,NULL),
 (4,1.00,'MANO_OBRA','Colocación de CORROTEX en: Techos de balcones y Techo del nivel N-15. Incluye co rte de barras sobran tes en techo de sala de maquin as.',200000.00,'450.3',200000.00,NULL,'sg',2,648,NULL,NULL,1,NULL),
-(5,14.00,'MANO_OBRA','Amure de Embudos en Azotea (N- 15). Incluye laimpe rmeabilización con Protex Seal 77 y venda.',700000.00,'450.4',50000.00,NULL,'und',2,NULL,NULL,NULL,1,NULL),
-(6,16.00,'MANO_OBRA','Amure de Caños 110 en Losa de piso de la Cocina en los pisos P13 y P14',640000.00,'450.5',40000.00,NULL,'und',2,NULL,NULL,NULL,1,NULL),
+(5,14.00,'MANO_OBRA','Amure de Embudos en Azotea (N- 15). Incluye laimpe rmeabilización con Protex Seal 77 y venda.',700000.00,'450.4',50000.00,NULL,'und',2,622,NULL,NULL,1,30),
+(6,16.00,'MANO_OBRA','Amure de Caños 110 en Losa de piso de la Cocina en los pisos P13 y P14',640000.00,'450.5',40000.00,NULL,'und',2,622,NULL,NULL,1,20),
 (7,52.56,'MANO_OBRA','Construcción de paredes en la baulera externa al D pto. del encargado.',1314000.00,'450.6',25000.00,NULL,'m2',2,612,NULL,NULL,1,NULL),
 (8,182.64,'MANO_OBRA','Revoque con Mapei 3en1, en paredes de: Cocinas de los pisos: P13 y P14.',3287520.00,'450.7',18000.00,NULL,'m2',2,651,NULL,NULL,1,NULL),
 (9,632.64,'MANO_OBRA','Revoque con Mapei 3en1, en paredes de: Baños de lo s pisos: P3 , P4, P13 y P14.',11387520.00,'450.8',18000.00,NULL,'m2',2,651,NULL,NULL,1,NULL),
@@ -1581,13 +1596,13 @@ INSERT INTO `item_orden_compra` VALUES
 (52,1000.00,'MATERIAL','Tornillo T1 punta mecha',23830.00,'513.2',23.83,NULL,'und',23,NULL,NULL,32,2,NULL),
 (53,1.00,'MATERIAL','Fletes',20661.15,'513.3',20661.15,NULL,'und',23,NULL,NULL,14,2,NULL),
 (54,6.40,'MANO_OBRA','Quitar y reponer Porcelanato en el baño Principal. Incluye recuperación de porcelanato y limpieza la pared.',500000.00,'435.1',78125.00,NULL,'m2',24,660,NULL,NULL,1,NULL),
-(55,1.00,'MANO_OBRA','Bajar mugre del edificio y limpieza de zona del balancín 1',900000.00,'435.10',900000.00,NULL,'SG',24,NULL,NULL,NULL,1,NULL),
-(56,1.00,'MANO_OBRA','Receptaculo de ducha, carpeta, colocación de porcelanato y zocalo de marmol.',600000.00,'435.11',600000.00,NULL,'SG',24,NULL,NULL,NULL,1,NULL),
+(55,1.00,'MANO_OBRA','Bajar mugre del edificio y limpieza de zona del balancín 1',900000.00,'435.10',900000.00,NULL,'SG',24,622,NULL,NULL,1,10),
+(56,1.00,'MANO_OBRA','Receptaculo de ducha, carpeta, colocación de porcelanato y zocalo de marmol.',600000.00,'435.11',600000.00,NULL,'SG',24,620,NULL,NULL,1,10),
 (57,1.00,'MANO_OBRA','Colocación de Niveles en Terrazas para colocación de pendientes en tarraza. incluye fajas.',1500000.00,'435.12',1500000.00,NULL,'SG',24,650,NULL,NULL,1,NULL),
 (58,1.00,'MANO_OBRA','Tapar caños de electricidad y Aires Acondicionado en Dpto Modelo',300000.00,'435.2',300000.00,NULL,'SG',24,648,NULL,NULL,1,NULL),
 (59,1.00,'MANO_OBRA','Sacar dos (02) cerámicas en baño secundario rotas por personal de Enercon en caja de luz y revocar mocheta de dormitorio 3',300000.00,'435.3',300000.00,NULL,'SG',24,648,NULL,NULL,1,NULL),
-(60,1.00,'MANO_OBRA','Sacar agua de los pisos 11-12-13-14 debido a fuerte lluvia que inundó el edificio',300000.00,'435.4',300000.00,NULL,'SG',24,NULL,NULL,NULL,1,NULL),
-(61,15.00,'MANO_OBRA','Tapado de cañerias electricas sobre losa en 3 Dptos. mas Palier del Pis: 2 y en los  Pisos 3, 4 y 5 en los 4 dptos y Palier.',1500000.00,'435.5',100000.00,NULL,'Und.',24,NULL,NULL,NULL,1,NULL),
+(60,1.00,'MANO_OBRA','Sacar agua de los pisos 11-12-13-14 debido a fuerte lluvia que inundó el edificio',300000.00,'435.4',300000.00,NULL,'SG',24,612,NULL,NULL,1,10),
+(61,15.00,'MANO_OBRA','Tapado de cañerias electricas sobre losa en 3 Dptos. mas Palier del Pis: 2 y en los  Pisos 3, 4 y 5 en los 4 dptos y Palier.',1500000.00,'435.5',100000.00,NULL,'Und.',24,612,NULL,NULL,1,20),
 (62,3.00,'OTRO','INSPECCION Y CERTIFICACION MEN ASCENSOR',570000.00,'433.1',190000.00,NULL,'und',25,NULL,NULL,NULL,3,NULL),
 (63,154.00,'MANO_OBRA','Colocación de mochetas y Bajada de dinteles a medida de puertas, Pisos: 1,9, 10, 11, 12 , 13 y 14',6930000.00,'435.6',45000.00,NULL,'Und.',24,612,NULL,NULL,1,NULL),
 (64,22.00,'MANO_OBRA','Colocación de Porcelanato en balcón Fachada Oeste y Palier del piso 2.',770000.00,'435.7',35000.00,NULL,'M2',24,660,NULL,NULL,1,NULL),
@@ -1611,7 +1626,7 @@ INSERT INTO `item_orden_compra` VALUES
 (82,72.92,'MANO_OBRA','Relleno con cascote en el desnivel  dentro de los locales. Esp.est= 12 cm. Tapar caño de desague cloacal',875024.64,'424.5',12000.00,NULL,'m3',32,NULL,NULL,NULL,1,NULL),
 (83,494.86,'MANO_OBRA','Colocación de contrapiso Carpeta RDC dentro de locales . Fratazado total.  Espesor a definir',5938320.00,'424.6',12000.00,NULL,'m2',32,NULL,NULL,NULL,1,NULL),
 (84,8.00,'MANO_OBRA','Construcción de muro para la ventilación de los baños de cada local. Incluye: Babeta con protex Seal 77 y vendas en la union losa-ladrllo y losa de techo.',2400000.00,'424.7',300000.00,NULL,'und',32,NULL,NULL,NULL,1,NULL),
-(85,8.00,'MANO_OBRA','Nivelar escalera de hormigon con carpeta rodillada niveladora, sin nariz',3200000.00,'424.8',400000.00,NULL,'und',32,NULL,NULL,NULL,1,NULL),
+(85,8.00,'MANO_OBRA','Nivelar escalera de hormigon con carpeta rodillada niveladora, sin nariz',3200000.00,'424.8',400000.00,NULL,'und',32,612,NULL,NULL,1,30),
 (86,4.00,'OTRO','Alquiler de volquetes',400000.00,'423.1',100000.00,NULL,'und',33,NULL,NULL,NULL,3,NULL),
 (87,2.00,'MATERIAL','SELLADOR X 5 LITROS',480801.36,'491.3',240400.68,NULL,'und',34,NULL,NULL,43,2,NULL),
 (88,5.00,'MATERIAL','PASTINA JUNTA ANCHA X 5KG NEGR',75941.05,'491.2',15188.21,NULL,'und',34,NULL,NULL,44,2,NULL),
@@ -1797,7 +1812,7 @@ INSERT INTO `item_orden_compra` VALUES
 (270,620.00,'MANO_OBRA','Revoque con 3 en 1, en Baños: P4, P5, P6, P7',9300000.00,'364.7',15000.00,NULL,'m2',96,651,NULL,NULL,1,NULL),
 (271,731.09,'MANO_OBRA','Revoque con 3 en 1, en Cocinas : P4, P5, P6, P7',10966350.00,'364.8',15000.00,NULL,'m2',96,651,NULL,NULL,1,NULL),
 (272,2.00,'OTRO','Inspección y certificación mensual de: Montacargas, Ascensor según normativa vigente de SRT',170000.00,'359.1',85000.00,NULL,'und',97,NULL,NULL,NULL,3,NULL),
-(273,100.00,'MANO_OBRA','Preinstalación de cañerías para aire acondicionado en Unidad Modelo. Incluuye amurado de cajas plásticas, canaleteado de muros para cañerías, armado y colocación de cañerías',817600.00,'353.1',8176.00,NULL,'und',98,NULL,NULL,NULL,1,NULL),
+(273,100.00,'MANO_OBRA','Preinstalación de cañerías para aire acondicionado en Unidad Modelo. Incluuye amurado de cajas plásticas, canaleteado de muros para cañerías, armado y colocación de cañerías',817600.00,'353.1',8176.00,NULL,'und',98,678,NULL,NULL,1,NULL),
 (274,1.00,'OTRO','Servicio de Seguridad de la Obra',1500000.00,'352.1',1500000.00,NULL,'und',99,NULL,NULL,NULL,3,NULL),
 (275,1000.00,'MATERIAL','Tornillo T1 Punta Aguja',10800.00,'453.5',10.80,NULL,'und',100,NULL,NULL,143,2,NULL),
 (276,2.00,'MATERIAL','Cutter',10755.40,'453.4',5377.70,NULL,'und',100,NULL,NULL,107,2,NULL),
@@ -1806,7 +1821,7 @@ INSERT INTO `item_orden_compra` VALUES
 (279,5.00,'MATERIAL','Placas Durlock antih 12,5',111657.00,'453.1',22331.40,NULL,'und',100,NULL,NULL,146,2,NULL),
 (280,240.00,'MANO_OBRA','Construcción den enchapado en paredes externas de TQ4',3360000.00,'351.2',14000.00,NULL,'m2',101,643,NULL,NULL,1,40),
 (281,3500.00,'MANO_OBRA','Colocación de puente ahderente en paredes externas de TQ4',5900020.00,'351.1',1685.72,NULL,'m2',101,655,NULL,NULL,1,NULL),
-(282,100.00,'MANO_OBRA','Servicio de Seguridad de la Obra',399800.00,'350.1',3998.00,NULL,'GL',102,NULL,NULL,NULL,1,NULL),
+(282,100.00,'OTRO','Servicio de Seguridad de la Obra',399800.00,'350.1',3998.00,NULL,'GL',102,NULL,NULL,NULL,3,NULL),
 (283,17.86,'MANO_OBRA','Demolición de paredes en Cocina y Baño en P4 Departamento A y en P10 Departamento B, incluye bajada de escombros y subida de material',232180.00,'349.1',13000.00,NULL,'m²',103,647,NULL,NULL,1,NULL),
 (284,40.12,'MANO_OBRA','Acondicionamiento y colocación de ceresita en paredes medianera del Departamento Modelo',481440.00,'349.2',12000.00,NULL,'m²',103,648,NULL,NULL,1,NULL),
 (285,17.86,'MANO_OBRA','Construcción de paredes con ladrillos del #8 ajustados a medida del proyecto en los departamentos P4 A y P10 B',267900.00,'349.3',15000.00,NULL,'m²',103,612,NULL,NULL,1,NULL),
@@ -2204,7 +2219,7 @@ INSERT INTO `item_orden_compra` VALUES
 (685,6.00,'MANO_OBRA','Amure de caños de electricidad en sobre losa en lo s Pisos: P14 - P13 - P12 - P11 - P10 - P9. Incluye las hiladas de ladrillos comu nes en fosa de ascen sores y plenos.',2400000.00,'457.2',400000.00,NULL,'Piso',219,648,NULL,NULL,1,NULL),
 (686,120.00,'MANO_OBRA','Tapado de pases de losa (Exist entes-No utilizados) y de Caños 110, en Cocinas y Habitaciones, Dpto C yD, para nicho Lavarropa, en p isos: P14 - P13 - P1 2 - P11 - P10 - P9',3600000.00,'457.3',30000.00,NULL,'Pases',219,648,NULL,NULL,1,NULL),
 (687,8.00,'MANO_OBRA','Tapar cañeria de electricidad en paredes de los Dp tos',1200000.00,'457.4',150000.00,NULL,'Dpto.',219,648,NULL,NULL,1,NULL),
-(688,1.00,'MANO_OBRA','PROV DE PROTOCOLO MEDICION PUESTA A TIERRA',720000.00,'459.1',720000.00,NULL,'UN',220,NULL,NULL,NULL,1,NULL),
+(688,1.00,'MANO_OBRA','PROV DE PROTOCOLO MEDICION PUESTA A TIERRA',720000.00,'459.1',720000.00,NULL,'UN',220,615,NULL,NULL,1,10),
 (689,576.00,'MATERIAL','Ladrillos huecos 12 x 18 x 33',390343.68,'36.1',677.68,NULL,'UN',221,NULL,NULL,42,2,NULL),
 (690,648.00,'MATERIAL','Ladrillos huecos 8 x 18 x 33',354520.80,'36.2',547.10,NULL,'UN',221,NULL,NULL,41,2,NULL),
 (691,3.00,'MATERIAL','Barra de acero Ø 6',17522.13,'36.3',5840.71,NULL,'UN',221,NULL,NULL,372,2,NULL),
@@ -3406,11 +3421,11 @@ INSERT INTO `orden_compra` VALUES
 (95,'2025-10-28','361','Importada desde planilla separando OC por proveedor',NULL,2,'2025-11-27',NULL,1,NULL,NULL,NULL,NULL,NULL,NULL),
 (96,'2025-10-28','364','Importada desde planilla separando OC por proveedor',NULL,2,'2025-11-27',NULL,1,NULL,NULL,NULL,NULL,NULL,NULL),
 (97,'2025-10-22','359','Importada desde planilla separando OC por proveedor',NULL,18,'2025-11-21','CERTIFICACION',1,NULL,NULL,NULL,NULL,NULL,NULL),
-(98,'2025-10-16','353','Importada desde planilla separando OC por proveedor',NULL,34,'2025-11-15',NULL,1,NULL,NULL,NULL,NULL,NULL,NULL),
+(98,'2025-10-16','353','Importada desde planilla separando OC por proveedor',NULL,34,'2025-11-15','CERTIFICACION',1,NULL,NULL,NULL,NULL,NULL,'\0'),
 (99,'2025-10-16','352','Importada desde planilla separando OC por proveedor',NULL,23,'2025-11-15','CERTIFICACION',1,NULL,NULL,NULL,NULL,NULL,NULL),
 (100,'2025-10-15','453','Importada desde planilla separando OC por proveedor',NULL,14,'2025-11-14',NULL,1,NULL,NULL,NULL,NULL,NULL,NULL),
 (101,'2025-10-15','351','Importada desde planilla separando OC por proveedor',NULL,6,'2025-11-14',NULL,1,NULL,NULL,NULL,NULL,NULL,NULL),
-(102,'2025-10-08','350','Importada desde planilla separando OC por proveedor',NULL,35,'2025-11-07',NULL,1,NULL,NULL,NULL,NULL,NULL,NULL),
+(102,'2025-10-08','350','Importada desde planilla separando OC por proveedor',NULL,35,'2025-11-07','CERTIFICACION',1,NULL,NULL,NULL,NULL,NULL,'\0'),
 (103,'2025-10-08','349','Importada desde planilla separando OC por proveedor',NULL,2,'2025-11-07',NULL,1,NULL,NULL,NULL,NULL,NULL,NULL),
 (104,'2025-10-08','348','Importada desde planilla separando OC por proveedor',NULL,36,'2025-11-07',NULL,1,NULL,NULL,NULL,NULL,NULL,NULL),
 (105,'2025-10-06','449','Importada desde planilla separando OC por proveedor',NULL,14,'2025-11-05',NULL,1,NULL,NULL,NULL,NULL,NULL,NULL),
@@ -6211,4 +6226,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-03 16:45:57
+-- Dump completed on 2026-12-04 16:10:12

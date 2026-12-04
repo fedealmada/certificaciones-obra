@@ -83,6 +83,7 @@ public class OrdenCompraController {
                 .map(OrdenCompra::getId)
                 .toList()));
         LocalDate hoy = LocalDate.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+        model.addAttribute("fechaLimiteCertificadoReciente", hoy.minusDays(15));
         boolean primeraQuincena = hoy.getDayOfMonth() <= 15;
         LocalDate inicioQuincena = hoy.withDayOfMonth(primeraQuincena ? 1 : 16);
         LocalDate finQuincena = primeraQuincena ? hoy.withDayOfMonth(15) : hoy.withDayOfMonth(hoy.lengthOfMonth());

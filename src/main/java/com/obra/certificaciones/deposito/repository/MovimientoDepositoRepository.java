@@ -27,6 +27,9 @@ public interface MovimientoDepositoRepository extends JpaRepository<MovimientoDe
 
     List<MovimientoDeposito> findByItemIdOrderByFechaAscIdAsc(Long itemId);
 
+    @Query("select movimiento from MovimientoDeposito movimiento join fetch movimiento.item item where item.obra.id = :obraId order by movimiento.fecha asc, movimiento.id asc")
+    List<MovimientoDeposito> findByObraIdWithItem(@Param("obraId") Long obraId);
+
     @EntityGraph(attributePaths = {"item"})
     List<MovimientoDeposito> findByTipoAndRequiereDevolucionTrueAndDevueltoFalseOrderByFechaAscIdAsc(TipoMovimientoDeposito tipo);
 

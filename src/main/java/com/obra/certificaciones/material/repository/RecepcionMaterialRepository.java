@@ -40,6 +40,11 @@ public interface RecepcionMaterialRepository extends JpaRepository<RecepcionMate
     @EntityGraph(attributePaths = {"items", "items.itemOrdenCompra", "ordenCompra"})
     List<RecepcionMaterial> findByIdIn(List<Long> ids);
 
+    @EntityGraph(attributePaths = {"items", "items.itemOrdenCompra", "items.itemOrdenCompra.materialCatalogo",
+            "ordenCompra", "ordenCompra.proveedorEntidad"})
+    @Query("select distinct recepcion from RecepcionMaterial recepcion where recepcion.ordenCompra.obra.id = :obraId order by recepcion.fecha asc, recepcion.id asc")
+    List<RecepcionMaterial> findByObraIdWithDetalle(@Param("obraId") Long obraId);
+
     long countByOrdenCompraId(Long ordenCompraId);
 
     @Query("""

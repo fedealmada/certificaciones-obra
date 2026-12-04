@@ -129,7 +129,9 @@
                         th:attr="data-sort-value=${ultimoCertificado == null ? '' : ultimoCertificado.fecha}">
                         <div th:if="${ultimoCertificado != null}" class="oc-last-certificate">
                             <strong th:text="${'N.º ' + ultimoCertificado.numero}"></strong>
-                            <small th:text="${#temporals.format(ultimoCertificado.fecha, 'dd/MM/yyyy')}"></small>
+                            <small th:classappend="${ultimoCertificado.fecha.isBefore(fechaLimiteCertificadoReciente) ? ' is-stale' : ' is-recent'}"
+                                   th:text="${#temporals.format(ultimoCertificado.fecha, 'dd/MM/yyyy')}"
+                                   th:title="${ultimoCertificado.fecha.isBefore(fechaLimiteCertificadoReciente) ? 'Pasaron más de 15 días desde este certificado' : 'Certificado reciente: dentro de los últimos 15 días'}"></small>
                         </div>
                         <span th:if="${ultimoCertificado == null}" class="text-muted">—</span>
                     </td>

@@ -37,6 +37,8 @@ public class MovimientoDeposito {
     private String responsable;
     private Long trabajadorId;
     private String trabajadorNombre;
+    @Column(length = 255)
+    private String contratista;
     private String destino;
     private boolean requiereDevolucion;
     private boolean devuelto;

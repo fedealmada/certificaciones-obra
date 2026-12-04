@@ -8,6 +8,7 @@ import com.obra.certificaciones.deposito.entity.TipoMovimientoDeposito;
 import com.obra.certificaciones.deposito.service.DepositoService;
 import com.obra.certificaciones.obra.entity.Obra;
 import com.obra.certificaciones.obra.service.ObraService;
+import com.obra.certificaciones.proveedor.service.ProveedorService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -25,6 +26,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class DepositoController {
     private final DepositoService depositoService;
     private final ObraService obraService;
+    private final ProveedorService proveedorService;
 
     @GetMapping
     public String listar(Model model, HttpSession session) {
@@ -119,6 +121,7 @@ public class DepositoController {
         model.addAttribute("form", new MovimientoDepositoForm());
         model.addAttribute("tiposMovimiento", TipoMovimientoDeposito.values());
         model.addAttribute("trabajadores", depositoService.listarTrabajadoresActivos());
+        model.addAttribute("contratistas", proveedorService.listarTodos());
         model.addAttribute("movimientos", depositoService.movimientosItem(id));
         model.addAttribute("modoEdicion", false);
         return "deposito/movimiento";
@@ -139,6 +142,7 @@ public class DepositoController {
             model.addAttribute("form", form);
             model.addAttribute("tiposMovimiento", TipoMovimientoDeposito.values());
             model.addAttribute("trabajadores", depositoService.listarTrabajadoresActivos());
+            model.addAttribute("contratistas", proveedorService.listarTodos());
             model.addAttribute("movimientos", depositoService.movimientosItem(id));
             model.addAttribute("modoEdicion", false);
             return "deposito/movimiento";
@@ -159,6 +163,7 @@ public class DepositoController {
         model.addAttribute("form", depositoService.formDesdeMovimiento(movimiento));
         model.addAttribute("tiposMovimiento", TipoMovimientoDeposito.values());
         model.addAttribute("trabajadores", depositoService.listarTrabajadoresActivos());
+        model.addAttribute("contratistas", proveedorService.listarTodos());
         model.addAttribute("movimientos", depositoService.movimientosItem(movimiento.getItem().getId()));
         model.addAttribute("modoEdicion", true);
         return "deposito/movimiento";
@@ -181,6 +186,7 @@ public class DepositoController {
             model.addAttribute("form", form);
             model.addAttribute("tiposMovimiento", TipoMovimientoDeposito.values());
             model.addAttribute("trabajadores", depositoService.listarTrabajadoresActivos());
+            model.addAttribute("contratistas", proveedorService.listarTodos());
             model.addAttribute("movimientos", depositoService.movimientosItem(movimiento.getItem().getId()));
             model.addAttribute("modoEdicion", true);
             return "deposito/movimiento";
@@ -194,11 +200,13 @@ public class DepositoController {
         form.setTipo(TipoMovimientoDeposito.DEVOLUCION);
         form.setCantidad(movimiento.getCantidad());
         form.setTrabajadorNombre(movimiento.getTrabajadorNombre());
+        form.setContratista(movimiento.getContratista());
         form.setResponsable(movimiento.getResponsable());
         form.setDestino(movimiento.getDestino());
         model.addAttribute("movimiento", movimiento);
         model.addAttribute("form", form);
         model.addAttribute("trabajadores", depositoService.listarTrabajadoresActivos());
+        model.addAttribute("contratistas", proveedorService.listarTodos());
         return "deposito/devolucion";
     }
 
@@ -216,6 +224,7 @@ public class DepositoController {
             model.addAttribute("movimiento", depositoService.obtenerMovimiento(movimientoId));
             model.addAttribute("form", form);
             model.addAttribute("trabajadores", depositoService.listarTrabajadoresActivos());
+            model.addAttribute("contratistas", proveedorService.listarTodos());
             return "deposito/devolucion";
         }
     }
