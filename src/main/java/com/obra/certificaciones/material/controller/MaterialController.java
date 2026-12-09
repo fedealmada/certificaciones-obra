@@ -51,7 +51,7 @@ public class MaterialController {
                          HttpSession session) {
         Page<OrdenCompra> ordenesPage = materialService.listarOrdenesConMateriales(
                 obraService.obraActiva(session),
-                PageRequest.of(Math.max(page, 0), 25, Sort.by(Sort.Direction.DESC, "fecha").and(Sort.by(Sort.Direction.DESC, "id"))));
+                PageRequest.of(Math.max(page, 0), 50, Sort.by(Sort.Direction.DESC, "fecha").and(Sort.by(Sort.Direction.DESC, "id"))));
         List<OrdenCompra> ordenes = ordenesPage.getContent();
         Map<Long, List<ItemMaterialResumen>> resumenesPorOrden = materialService.calcularResumenOrdenes(ordenes);
         model.addAttribute("ordenes", ordenes);
@@ -76,7 +76,7 @@ public class MaterialController {
         var itemsResumen = materialService.calcularResumenItems(ordenCompraId);
         Page<RecepcionMaterial> recepcionesPage = materialService.listarRecepciones(
                 ordenCompraId,
-                PageRequest.of(Math.max(page, 0), 25, Sort.by(Sort.Direction.DESC, "fecha").and(Sort.by(Sort.Direction.DESC, "id"))));
+                PageRequest.of(Math.max(page, 0), 50, Sort.by(Sort.Direction.DESC, "fecha").and(Sort.by(Sort.Direction.DESC, "id"))));
         List<RecepcionMaterial> recepciones = recepcionesPage.getContent();
         model.addAttribute("orden", orden);
         cargarResumenMateriales(itemsResumen, model);

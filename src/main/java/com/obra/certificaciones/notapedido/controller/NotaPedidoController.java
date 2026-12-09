@@ -28,7 +28,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 @RequestMapping("/notas-pedido")
 public class NotaPedidoController {
-    private static final int PAGE_SIZE = 25;
+    private static final int PAGE_SIZE = 50;
 
     private final NotaPedidoService notaPedidoService;
     private final ObraService obraService;

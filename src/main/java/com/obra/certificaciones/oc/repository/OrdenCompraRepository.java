@@ -18,6 +18,10 @@ public interface OrdenCompraRepository extends JpaRepository<OrdenCompra, Long> 
     @EntityGraph(attributePaths = {"items", "items.categoriaEntidad", "items.rubroEntidad", "items.itemManoObraVinculado", "items.materialCatalogo", "proveedorEntidad"})
     List<OrdenCompra> findAll();
 
+    @EntityGraph(attributePaths = {"items", "items.categoriaEntidad", "items.rubroEntidad", "items.materialCatalogo", "proveedorEntidad", "obra"})
+    @Query("select distinct oc from OrdenCompra oc where oc.obra.id = :obraId order by oc.fecha desc, oc.id desc")
+    List<OrdenCompra> findAllForExportByObraId(@Param("obraId") Long obraId);
+
     @Override
     @EntityGraph(attributePaths = {"items", "items.categoriaEntidad", "items.rubroEntidad", "items.itemManoObraVinculado", "items.materialCatalogo", "proveedorEntidad"})
     Optional<OrdenCompra> findById(Long id);

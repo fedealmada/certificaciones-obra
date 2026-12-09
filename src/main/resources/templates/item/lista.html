@@ -115,7 +115,7 @@
         </div>
         <nav class="pagination-strip">
             <a class="btn btn-sm btn-outline-secondary" th:classappend="${itemsPage.first ? ' disabled' : ''}" th:href="@{/items(page=${itemsPage.number - 1}, busqueda=${busqueda}, categoria=${categoriaSeleccionada})}"><i class="bi bi-chevron-left"></i> Anterior</a>
-            <span th:text="${'Pagina ' + (itemsPage.totalPages == 0 ? 0 : itemsPage.number + 1) + ' de ' + itemsPage.totalPages + ' - mostrando ' + items.size() + ' de ' + itemsPage.totalElements + ' - 25 por pagina'}">Pagina</span>
+            <span th:text="${'Pagina ' + (itemsPage.totalPages == 0 ? 0 : itemsPage.number + 1) + ' de ' + itemsPage.totalPages + ' - mostrando ' + items.size() + ' de ' + itemsPage.totalElements + ' - 50 por pagina'}">Pagina</span>
             <a class="btn btn-sm btn-outline-secondary" th:classappend="${itemsPage.last ? ' disabled' : ''}" th:href="@{/items(page=${itemsPage.number + 1}, busqueda=${busqueda}, categoria=${categoriaSeleccionada})}">Siguiente <i class="bi bi-chevron-right"></i></a>
         </nav>
     </section>

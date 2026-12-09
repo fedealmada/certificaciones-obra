@@ -52,7 +52,7 @@ public class ItemController {
                 obraService.obraActiva(session).getId(),
                 normalizar(busqueda),
                 categoria,
-                PageRequest.of(Math.max(page, 0), 25));
+                PageRequest.of(Math.max(page, 0), 50));
         List<ItemOrdenCompra> items = itemsPage.getContent().stream()
                 .sorted(compararItems())
                 .toList();

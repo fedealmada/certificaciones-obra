@@ -29,6 +29,7 @@
             <div class="text-muted">Listado interactivo con busqueda y orden por columnas</div>
         </div>
         <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-success" th:href="@{/oc/exportar/excel}"><i class="bi bi-file-earmark-excel"></i> Descargar Excel</a>
             <a class="btn btn-outline-primary" th:if="${configuracion.activo('modulo.importarOc')}" th:href="@{/oc/importar}"><i class="bi bi-file-earmark-arrow-up"></i> Importar OC</a>
             <a class="btn btn-primary" th:href="@{/oc/nueva}"><i class="bi bi-plus-lg"></i> Nueva OC</a>
         </div>
@@ -196,7 +197,7 @@
         </div>
         <nav class="pagination-strip">
             <a class="btn btn-sm btn-outline-secondary" th:classappend="${ordenesPage.first ? ' disabled' : ''}" th:href="@{/oc(page=${ordenesPage.number - 1}, proveedor=${proveedor}, categoriaId=${categoriaSeleccionada}, rubro=${rubro})}"><i class="bi bi-chevron-left"></i> Anterior</a>
-            <span th:text="${'Pagina ' + (ordenesPage.totalPages == 0 ? 0 : ordenesPage.number + 1) + ' de ' + ordenesPage.totalPages + ' - mostrando ' + ordenes.size() + ' de ' + ordenesPage.totalElements + ' - 25 por pagina'}">Pagina</span>
+            <span th:text="${'Pagina ' + (ordenesPage.totalPages == 0 ? 0 : ordenesPage.number + 1) + ' de ' + ordenesPage.totalPages + ' - mostrando ' + ordenes.size() + ' de ' + ordenesPage.totalElements + ' - 50 por pagina'}">Pagina</span>
             <a class="btn btn-sm btn-outline-secondary" th:classappend="${ordenesPage.last ? ' disabled' : ''}" th:href="@{/oc(page=${ordenesPage.number + 1}, proveedor=${proveedor}, categoriaId=${categoriaSeleccionada}, rubro=${rubro})}">Siguiente <i class="bi bi-chevron-right"></i></a>
         </nav>
     </section>

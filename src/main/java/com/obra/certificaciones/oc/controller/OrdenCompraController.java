@@ -15,6 +15,7 @@ import com.obra.certificaciones.oc.entity.ModoSeguimientoOrden;
 import com.obra.certificaciones.oc.entity.OrdenCompra;
 import com.obra.certificaciones.oc.repository.ItemOrdenCompraRepository;
 import com.obra.certificaciones.oc.service.OrdenCompraService;
+import com.obra.certificaciones.oc.service.OrdenCompraExcelExportService;
 import com.obra.certificaciones.oc.util.ItemOrdenCompraComparators;
 import com.obra.certificaciones.obra.service.ObraService;
 import com.obra.certificaciones.proveedor.service.ProveedorService;
@@ -48,6 +49,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class OrdenCompraController {
     private final OrdenCompraService ordenCompraService;
+    private final OrdenCompraExcelExportService excelExportService;
     private final CertificacionService certificacionService;
     private final CertificacionCalculoService calculoService;
     private final ProveedorService proveedorService;
@@ -72,7 +74,7 @@ public class OrdenCompraController {
                 proveedor,
                 categoriaId,
                 rubro,
-                PageRequest.of(Math.max(page, 0), 25, Sort.by(Sort.Direction.DESC, "fecha").and(Sort.by(Sort.Direction.DESC, "id"))));
+                PageRequest.of(Math.max(page, 0), 50, Sort.by(Sort.Direction.DESC, "fecha").and(Sort.by(Sort.Direction.DESC, "id"))));
         List<OrdenCompra> ordenes = ordenesPage.getContent();
         model.addAttribute("ordenes", ordenes);
         model.addAttribute("ordenesPage", ordenesPage);
@@ -107,6 +109,16 @@ public class OrdenCompraController {
         model.addAttribute("categoriaSeleccionada", categoriaId);
         model.addAttribute("rubro", rubro);
         return "oc/lista";
+    }
+
+    @GetMapping("/exportar/excel")
+    public org.springframework.http.ResponseEntity<byte[]> exportarExcel(HttpSession session) {
+        byte[] archivo = excelExportService.exportar(obraService.obraActiva(session));
+        String nombre = "ordenes-" + LocalDate.now(ZoneId.of("America/Argentina/Buenos_Aires")) + ".xlsx";
+        return org.springframework.http.ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + nombre + "\"")
+                .contentType(org.springframework.http.MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(archivo);
     }
 
     @GetMapping("/nueva")

@@ -39,7 +39,7 @@ public class TableroCertificadoService {
         var inicio=desde==null?t.getFechaDesde():desde; var fin=hasta==null?t.getFechaHasta():hasta;
         validarFechas(inicio,fin);
         var resultado=ordenItems.materialesPeriodo(t.getObra().getId(),inicio,fin,q==null?"":q.trim(),ocId,
-                org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),25));
+                org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),50));
         var usados=new HashMap<Long,BigDecimal>();
         var ids=resultado.getContent().stream().map(ItemOrdenCompra::getId).toList();
         if(!ids.isEmpty()) materialesRepository.usados(t.getObra().getId(),tarea.claveHistorial(),ids)
