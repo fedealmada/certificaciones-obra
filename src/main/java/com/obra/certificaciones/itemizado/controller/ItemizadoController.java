@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -110,10 +111,19 @@ public class ItemizadoController {
     @GetMapping("/exportar/excel")
     public ResponseEntity<byte[]> exportarExcel() {
         ItemizadoVista itemizado = itemizadoService.generar();
-        byte[] contenido = itemizadoExportService.generarExcel(itemizado);
+        List<Long> ordenIds = itemizado.nodos().stream()
+                .flatMap(nodo -> nodo.getItems().stream())
+                .filter(item -> !item.esManual())
+                .map(item -> item.manoObra().getOrdenCompra().getId())
+                .distinct()
+                .toList();
+        Map<Long, BigDecimal> montosPorItem = calculoService.montosAcumuladosPorOrdenes(ordenIds).values().stream()
+                .flatMap(montos -> montos.entrySet().stream())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, BigDecimal::add));
+        byte[] contenido = itemizadoExportService.generarExcelRubros(itemizado, montosPorItem);
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, adjunto(itemizadoExportService.nombreArchivo("xls")))
-                .contentType(MediaType.parseMediaType("application/vnd.ms-excel; charset=UTF-8"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, adjunto(itemizadoExportService.nombreArchivo("rubros", "xlsx")))
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                 .body(contenido);
     }
 

@@ -1,0 +1,197 @@
+/* Compact palette, hierarchy and workspace rules for the itemized tree. */
+body[data-itemizado-palette="ocean"] { --tree-accent: #256b83; --tree-strong: #164b62; }
+body[data-itemizado-palette="forest"] { --tree-accent: #46795c; --tree-strong: #2d5b42; }
+body[data-itemizado-palette="plum"] { --tree-accent: #78608f; --tree-strong: #59416f; }
+body[data-itemizado-palette="slate"] { --tree-accent: #64748b; --tree-strong: #475569; }
+
+html[data-theme] body[data-itemizado-palette] {
+    --tree-text: #26323d;
+    --tree-muted: #53616d;
+    --tree-link: var(--tree-strong);
+    --tree-grid: color-mix(in srgb, var(--tree-accent) 18%, #cbd5e1);
+    --tree-grid-strong: color-mix(in srgb, var(--tree-accent) 38%, #aebdca);
+    --tree-root: color-mix(in srgb, var(--tree-accent) 34%, #ffffff);
+    --tree-parent: color-mix(in srgb, var(--tree-accent) 24%, #ffffff);
+    --tree-sub-1: color-mix(in srgb, var(--tree-accent) 14%, #ffffff);
+    --tree-sub-2: color-mix(in srgb, var(--tree-accent) 9%, #ffffff);
+    --tree-sub-3: color-mix(in srgb, var(--tree-accent) 5%, #ffffff);
+    --tree-item-1: color-mix(in srgb, var(--tree-accent) 14%, #ffffff);
+    --tree-item: color-mix(in srgb, var(--tree-accent) 4%, #ffffff);
+    --tree-focus: color-mix(in srgb, var(--tree-accent) 34%, #ffffff);
+    --tree-hover: color-mix(in srgb, var(--tree-accent) 20%, #ffffff);
+}
+
+html[data-theme="dark"] body[data-itemizado-palette] {
+    --tree-text: #f8fafc;
+    --tree-muted: #d2d9e2;
+    --tree-link: color-mix(in srgb, var(--tree-accent) 42%, #ffffff);
+    --tree-grid: color-mix(in srgb, var(--tree-accent) 34%, #293445);
+    --tree-grid-strong: color-mix(in srgb, var(--tree-accent) 48%, #495569);
+    --tree-root: color-mix(in srgb, var(--tree-accent) 62%, #111827);
+    --tree-parent: color-mix(in srgb, var(--tree-accent) 48%, #111827);
+    --tree-sub-1: color-mix(in srgb, var(--tree-accent) 32%, #111827);
+    --tree-sub-2: color-mix(in srgb, var(--tree-accent) 23%, #111827);
+    --tree-sub-3: color-mix(in srgb, var(--tree-accent) 16%, #111827);
+    --tree-item-1: color-mix(in srgb, var(--tree-accent) 38%, #111827);
+    --tree-item: color-mix(in srgb, var(--tree-accent) 12%, #111827);
+    --tree-focus: color-mix(in srgb, var(--tree-accent) 60%, #111827);
+    --tree-hover: color-mix(in srgb, var(--tree-accent) 42%, #111827);
+}
+
+/* The color selector stays small and readable in both app themes. */
+html[data-theme] body[data-itemizado-palette] .itemizado-palette-control {
+    display: inline-flex; align-items: center; gap: .35rem; min-height: 1.85rem;
+    padding: .12rem .4rem; border: 1px solid var(--ui-border); border-radius: 8px;
+    background: var(--ui-surface); color: var(--tree-muted); font-size: .72rem; white-space: nowrap;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-palette-control select {
+    width: auto; min-width: 5.7rem; padding: .16rem 1.5rem .16rem .4rem;
+    border: 0; background: transparent; color: var(--tree-text); font: inherit; cursor: pointer;
+}
+html[data-theme="dark"] body[data-itemizado-palette] .itemizado-palette-control select { color-scheme: dark; }
+
+/* Eliminate legacy yellow and green table fills, text and grid lines. */
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr > * {
+    border-color: var(--tree-grid) !important; color: var(--tree-text) !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row > * {
+    border-color: var(--tree-grid-strong) !important; font-weight: 570 !important; line-height: 1.25 !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row[data-level="0"] > * {
+    background: var(--tree-root) !important; font-size: .84rem !important; font-weight: 700 !important; line-height: 1.3 !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row[data-level="1"] > * {
+    background: var(--tree-parent) !important; font-size: .75rem !important; font-weight: 630 !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row[data-level="2"] > * {
+    background: var(--tree-sub-1) !important; font-size: .72rem !important; font-weight: 570 !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row[data-level="3"] > * { background: var(--tree-sub-2) !important; font-size: .70rem !important; }
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row[data-level="4"] > *,
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row[data-level="5"] > *,
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row[data-level="6"] > *,
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row[data-level="7"] > *,
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row[data-level="8"] > *,
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row[data-level="9"] > * {
+    background: var(--tree-sub-3) !important; font-size: .69rem !important; font-weight: 540 !important;
+}
+
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.itemizado-child-row > * {
+    background: var(--tree-item) !important; border-color: var(--tree-grid) !important;
+    font-size: .68rem !important; font-weight: 450 !important; line-height: 1.28 !important;
+    padding-top: .38rem !important; padding-bottom: .38rem !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.itemizado-child-row[data-level="1"] > * {
+    background: var(--tree-item-1) !important; font-size: .71rem !important; font-weight: 600 !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row :is(span, button, i) {
+    color: var(--tree-text) !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row :is(.rubro-name, .total-cell, .itemizado-toggle, .itemizado-rubro-drag-handle),
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.itemizado-child-row .itemizado-drag-handle {
+    color: var(--tree-link) !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row > td:first-child,
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.itemizado-child-row > td:first-child {
+    border-left: 4px solid color-mix(in srgb, var(--tree-accent) 72%, var(--tree-grid)) !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody td small { color: var(--tree-muted) !important; }
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody td a:not(.manual-chip) { color: var(--tree-link) !important; }
+html[data-theme] body[data-itemizado-palette] .itemizado-excel .itemizado-materiales-vinculados {
+    display: block; margin-top: .12rem; font-size: .62rem !important; font-weight: 450 !important; line-height: 1.2 !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel .manual-chip {
+    background: color-mix(in srgb, var(--tree-accent) 15%, var(--ui-surface)) !important;
+    border-color: color-mix(in srgb, var(--tree-accent) 35%, var(--ui-border)) !important; color: var(--tree-link) !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel thead th {
+    position: sticky; top: 0; z-index: 5; background: var(--tree-strong) !important;
+    border-color: color-mix(in srgb, var(--tree-strong) 78%, #000000) !important; color: #ffffff !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tfoot td {
+    background: color-mix(in srgb, var(--tree-accent) 16%, var(--ui-surface)) !important;
+    border-color: var(--tree-grid-strong) !important; color: var(--tree-text) !important; font-weight: 650 !important;
+}
+
+/* Keyboard focus, moving and drag targets use the active palette. */
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr:is(.is-scroll-focus, .is-just-moved, .is-selected, .selected, [aria-selected="true"], .is-dragging) > * {
+    background: var(--tree-focus) !important; background-color: var(--tree-focus) !important;
+    border-color: color-mix(in srgb, var(--tree-accent) 82%, #17212b) !important;
+    color: var(--tree-text) !important; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tree-accent) 82%, #17212b) !important;
+    animation: none !important;
+}
+html[data-theme="dark"] body[data-itemizado-palette] .itemizado-excel tbody tr:is(.is-scroll-focus, .is-just-moved, .is-selected, .selected, [aria-selected="true"], .is-dragging) > * {
+    border-color: color-mix(in srgb, var(--tree-accent) 78%, #ffffff) !important;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tree-accent) 78%, #ffffff) !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.rubro-row:not(.is-scroll-focus):not(.is-just-moved):not(.is-dragging):hover > *,
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.itemizado-child-row:not(.is-scroll-focus):not(.is-just-moved):not(.is-dragging):not(.is-drop-inside):not(.is-drop-before):not(.is-drop-after):not(.is-drop-invalid):hover > * {
+    background: var(--tree-hover) !important; color: var(--tree-text) !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.is-dragging > * { outline: 2px solid var(--tree-accent) !important; outline-offset: -3px !important; }
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.is-drop-target:not(.is-drop-before):not(.is-drop-after):not(.is-drop-invalid) > *,
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.is-drop-inside > * {
+    background: var(--tree-hover) !important; border-color: var(--tree-accent) !important;
+    color: var(--tree-text) !important; box-shadow: inset 0 0 0 2px var(--tree-accent) !important; filter: none !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.is-drop-before > * {
+    background: var(--tree-hover) !important; border-color: var(--tree-accent) !important; color: var(--tree-text) !important;
+    box-shadow: inset 0 4px 0 var(--tree-accent), inset 0 0 0 1px var(--tree-accent) !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-excel tbody tr.is-drop-after > * {
+    background: var(--tree-hover) !important; border-color: var(--tree-accent) !important; color: var(--tree-text) !important;
+    box-shadow: inset 0 -4px 0 var(--tree-accent), inset 0 0 0 1px var(--tree-accent) !important;
+}
+html[data-theme] body[data-itemizado-palette] .itemizado-drag-preview {
+    border-color: var(--tree-accent) !important; background: var(--ui-surface) !important; color: var(--tree-text) !important;
+}
+
+/* Compact page chrome, retain only one way to add a manual item. */
+body.itemizado-focused-page main.container {
+    width: 100% !important; max-width: none !important;
+    padding-right: clamp(.45rem, 1vw, 1.15rem) !important; padding-left: clamp(.45rem, 1vw, 1.15rem) !important;
+}
+body.itemizado-focused-page .page-navigation { margin-bottom: .35rem !important; font-size: .72rem; }
+html[data-theme] body.itemizado-focused-page .page-hero {
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    gap: .6rem !important; margin-bottom: .4rem !important; padding: .55rem .8rem !important;
+}
+html[data-theme] body.itemizado-focused-page .page-hero h1 { margin: 0 !important; font-size: 1.18rem !important; line-height: 1.2 !important; }
+html[data-theme] body.itemizado-focused-page .page-hero .document-kicker { margin-bottom: .12rem !important; font-size: .62rem !important; }
+html[data-theme] body.itemizado-focused-page .page-hero .text-muted { margin-top: .12rem !important; font-size: .68rem !important; }
+html[data-theme] body.itemizado-focused-page .page-hero .btn { padding: .3rem .52rem !important; font-size: .68rem !important; }
+body.itemizado-focused-page .itemizado-quick-summary {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .85rem; min-height: 1.9rem;
+    margin: 0 0 .4rem; padding: .24rem .62rem; border: 1px solid var(--ui-border); border-radius: 8px;
+    background: var(--ui-surface); color: var(--ui-text-muted); font-size: .67rem;
+}
+body.itemizado-focused-page .itemizado-quick-summary strong {
+    margin-left: .18rem; color: var(--ui-text); font-size: .7rem; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+body.itemizado-focused-page .itemizado-shell { margin-bottom: .35rem; border-radius: 9px; }
+body.itemizado-focused-page .itemizado-toolbar { justify-content: flex-start; gap: .35rem .5rem; min-height: 2.65rem; padding: .35rem .55rem !important; }
+body.itemizado-focused-page .itemizado-toolbar > strong { font-size: .72rem; }
+body.itemizado-focused-page .itemizado-toolbar > span { margin-right: auto; font-size: .78rem; font-variant-numeric: tabular-nums; }
+body.itemizado-focused-page .itemizado-drag-help { gap: .25rem; margin: 0 .2rem 0 0; padding: .14rem .4rem; font-size: .65rem; }
+body.itemizado-focused-page .itemizado-inline-button,
+body.itemizado-focused-page .itemizado-history-button { min-height: 1.85rem; padding: .22rem .48rem; font-size: .68rem; }
+body.itemizado-focused-page .itemizado-history-actions { gap: .2rem; }
+body.itemizado-focused-page .itemizado-planilla .table-responsive {
+    height: calc(100dvh - 245px); min-height: 320px; max-height: 78vh; overflow: auto !important;
+    overscroll-behavior: contain; scrollbar-gutter: stable;
+}
+body.itemizado-focused-page .itemizado-toggle { width: 1.05rem; height: 1.05rem; line-height: .9rem; font-size: .7rem; }
+
+@media (max-width: 900px) {
+    html[data-theme] body.itemizado-focused-page .page-hero { align-items: flex-start !important; flex-direction: column !important; }
+    body.itemizado-focused-page .page-hero > .d-flex { gap: .25rem !important; }
+    body.itemizado-focused-page .itemizado-planilla .table-responsive { height: calc(100dvh - 290px); min-height: 280px; }
+}
+@media (max-width: 640px) {
+    html[data-theme] body.itemizado-focused-page .page-hero { align-items: stretch !important; }
+    body.itemizado-focused-page .itemizado-quick-summary { gap: .22rem .55rem; font-size: .62rem; }
+    body.itemizado-focused-page .itemizado-toolbar { gap: .28rem; }
+    body.itemizado-focused-page .itemizado-drag-help { display: none; }
+    body.itemizado-focused-page .itemizado-planilla .table-responsive { height: calc(100dvh - 305px); min-height: 245px; }
+    html[data-theme] body[data-itemizado-palette] .itemizado-palette-control span { display: none; }
+}

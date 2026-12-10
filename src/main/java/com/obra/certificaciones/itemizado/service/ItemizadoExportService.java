@@ -26,6 +26,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.HashMap;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @Service
 @RequiredArgsConstructor
@@ -44,69 +47,170 @@ public class ItemizadoExportService {
     private static final DateTimeFormatter FECHA_ARCHIVO = DateTimeFormatter.ofPattern("yyyyMMdd");
     private final DecimalFormat formatoNumero = new DecimalFormat("#,##0.00", simbolosArgentinos());
 
-    public byte[] generarExcel(ItemizadoVista itemizado) {
-        StringBuilder html = new StringBuilder();
-        html.append("""
-                <html>
-                <head>
-                <meta charset="UTF-8">
-                <style>
-                table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px; }
-                th, td { border: 1px solid #1f2933; padding: 5px; vertical-align: top; }
-                th { background: #18202a; color: #ffffff; font-weight: bold; }
-                .num { text-align: right; mso-number-format:"\\#\\.\\#\\#0,00"; }
-                .root td { background: #1d6b3a; color: #ffffff; font-weight: bold; }
-                .middle td { background: #dff1df; font-weight: bold; }
-                .leaf td { background: #fff7cc; font-weight: bold; }
-                .total td { background: #18202a; color: #ffffff; font-weight: bold; }
-                </style>
-                </head>
-                <body>
-                <table>
-                """);
-        html.append("<tr>");
-        for (String encabezado : ENCABEZADOS) {
-            html.append("<th>").append(escaparHtml(encabezado)).append("</th>");
-        }
-        html.append("</tr>");
+    public byte[] generarExcelRubros(ItemizadoVista itemizado, Map<Long, BigDecimal> montosCertificadosPorItem) {
+        List<List<Object>> filas = new ArrayList<>();
+        filas.add(List.of("Nivel", "Código", "Rubro / categoría", "Categoría padre", "Mano de obra estimada ($)", "Avance ejecutado (%)", "Monto ejecutado ($)", "Monto estimado total ($)"));
 
-        for (ItemizadoNodo nodo : itemizado.nodos()) {
-            String clase = nodo.getNivel() == 0 ? "root" : nodo.getNivel() == 1 ? "middle" : "leaf";
-            html.append("<tr class=\"").append(clase).append("\">")
-                    .append(celda(nodo.getRubro().getCodigo()))
-                    .append(celda(""))
-                    .append(celda(conIndentacion(nodo.getNivel(), nodo.getRubro().getNombre())))
-                    .append(celda(""))
-                    .append(celda(""))
-                    .append(celdaNumero(null))
-                    .append(celdaNumero(null))
-                    .append(celdaNumero(nodo.getTotalManoObra()))
-                    .append(celdaNumero(nodo.getTotalMateriales()))
-                    .append(celdaNumero(nodo.getTotalGeneral()))
-                    .append("</tr>");
-            for (ItemizadoItemFila item : nodo.getItems()) {
-                html.append("<tr>")
-                        .append(celda(item.codigoItemizado()))
-                        .append(celda(item.item()))
-                        .append(celda(conIndentacion(nodo.getNivel() + 1, item.detalle())))
-                        .append(celda(item.ocNumero()))
-                        .append(celda(item.unidad()))
-                        .append(celdaNumero(item.cantidad()))
-                        .append(celdaNumero(item.precioUnitario()))
-                        .append(celdaNumero(item.importeManoObra()))
-                        .append(celdaNumero(item.totalMateriales()))
-                        .append(celdaNumero(item.totalGeneral()))
-                        .append("</tr>");
+        Map<Long, BigDecimal> ejecutadosPorRubro = new HashMap<>();
+        BigDecimal manoObraRaices = BigDecimal.ZERO;
+        BigDecimal estimadoRaices = BigDecimal.ZERO;
+        BigDecimal ejecutadoRaices = BigDecimal.ZERO;
+        for (ItemizadoNodo raiz : itemizado.raices()) {
+            BigDecimal ejecutadoRaiz = acumularEjecutado(raiz, montosCertificadosPorItem, ejecutadosPorRubro);
+            manoObraRaices = manoObraRaices.add(seguro(raiz.getTotalManoObra()));
+            estimadoRaices = estimadoRaices.add(seguro(raiz.getTotalGeneral()));
+            ejecutadoRaices = ejecutadoRaices.add(ejecutadoRaiz);
+            agregarFilasRubro(raiz, "", ejecutadosPorRubro, filas);
+        }
+
+        BigDecimal avanceObra = manoObraRaices.signum() == 0
+                ? null
+                : ejecutadoRaices.divide(manoObraRaices, 8, java.math.RoundingMode.HALF_UP);
+        filas.add(java.util.Arrays.asList("", "", "TOTAL OBRA", "Solo rubros de nivel 1", manoObraRaices, avanceObra, ejecutadoRaices, estimadoRaices));
+
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            try (ZipOutputStream zip = new ZipOutputStream(bytes, java.nio.charset.StandardCharsets.UTF_8)) {
+                agregarEntrada(zip, "[Content_Types].xml", "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/></Types>");
+                agregarEntrada(zip, "_rels/.rels", "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>");
+                agregarEntrada(zip, "xl/workbook.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheets><sheet name=\"Resumen rubros\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>");
+                agregarEntrada(zip, "xl/_rels/workbook.xml.rels", "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\"/><Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/></Relationships>");
+                agregarEntrada(zip, "xl/styles.xml", estilosExcelRubros());
+                agregarEntrada(zip, "xl/worksheets/sheet1.xml", hojaExcelRubros(filas));
             }
+            return bytes.toByteArray();
+        } catch (Exception ex) {
+            throw new IllegalStateException("No se pudo generar el Excel de rubros del itemizado.", ex);
         }
+    }
 
-        html.append("<tr class=\"total\"><td colspan=\"7\">TOTAL GENERAL</td>")
-                .append(celdaNumero(itemizado.totalManoObra()))
-                .append(celdaNumero(itemizado.totalMateriales()))
-                .append(celdaNumero(itemizado.totalGeneral()))
-                .append("</tr>");
-        html.append("</table></body></html>");
-        return html.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    private BigDecimal acumularEjecutado(ItemizadoNodo nodo,
+                                          Map<Long, BigDecimal> montosCertificadosPorItem,
+                                          Map<Long, BigDecimal> ejecutadosPorRubro) {
+        BigDecimal ejecutado = nodo.getItems().stream()
+                .filter(item -> !item.esManual())
+                .map(item -> seguro(montosCertificadosPorItem.get(item.manoObra().getId())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        for (ItemizadoNodo hijo : nodo.getHijos()) {
+            ejecutado = ejecutado.add(acumularEjecutado(hijo, montosCertificadosPorItem, ejecutadosPorRubro));
+        }
+        ejecutadosPorRubro.put(nodo.getRubro().getId(), ejecutado);
+        return ejecutado;
+    }
+
+    private void agregarFilasRubro(ItemizadoNodo nodo,
+                                   String rutaPadre,
+                                   Map<Long, BigDecimal> ejecutadosPorRubro,
+                                   List<List<Object>> filas) {
+        BigDecimal manoObra = seguro(nodo.getTotalManoObra());
+        BigDecimal ejecutado = seguro(ejecutadosPorRubro.get(nodo.getRubro().getId()));
+        BigDecimal avance = manoObra.signum() == 0 ? null : ejecutado.divide(manoObra, 8, java.math.RoundingMode.HALF_UP);
+        filas.add(java.util.Arrays.asList(
+                nodo.getNivel() + 1,
+                texto(nodo.getRubro().getCodigo()),
+                texto(nodo.getRubro().getNombre()),
+                rutaPadre,
+                manoObra,
+                avance,
+                ejecutado,
+                seguro(nodo.getTotalGeneral())
+        ));
+        String rutaActual = rutaPadre.isBlank()
+                ? nodo.getRubro().getNombreCompleto()
+                : rutaPadre + " / " + nodo.getRubro().getNombreCompleto();
+        for (ItemizadoNodo hijo : nodo.getHijos()) {
+            agregarFilasRubro(hijo, rutaActual, ejecutadosPorRubro, filas);
+        }
+    }
+
+    private String hojaExcelRubros(List<List<Object>> filas) {
+        int filaEncabezado = 4;
+        int filaTotal = filaEncabezado + filas.size() - 1;
+        StringBuilder xml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView workbookViewId=\"0\" showGridLines=\"0\"><pane ySplit=\"4\" topLeftCell=\"A5\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/><cols>");
+        double[] anchos = {9, 12, 38, 44, 22, 19, 20, 23};
+        for (int i = 0; i < anchos.length; i++) {
+            xml.append("<col min=\"").append(i + 1).append("\" max=\"").append(i + 1).append("\" width=\"").append(anchos[i]).append("\" customWidth=\"1\"/>");
+        }
+        xml.append("</cols><sheetData>");
+        agregarFilaSimple(xml, 1, List.of("Itemizado por rubro"), 1);
+        agregarFilaSimple(xml, 2, List.of("Los importes de cada rubro incluyen sus subrubros. El total de obra suma solo los rubros de nivel 1."), 2);
+        agregarFilaSimple(xml, 4, filas.getFirst(), 3);
+        for (int i = 1; i < filas.size(); i++) {
+            List<Object> fila = filas.get(i);
+            int numeroFila = filaEncabezado + i;
+            boolean total = i == filas.size() - 1;
+            xml.append("<row r=\"").append(numeroFila).append("\">");
+            for (int c = 0; c < fila.size(); c++) {
+                Object valor = fila.get(c);
+                String referencia = columnaExcel(c + 1) + numeroFila;
+                if (valor == null || valor.toString().isBlank()) continue;
+                if (valor instanceof BigDecimal numero) {
+                    int estilo = (c == 5 ? (total ? 8 : 5) : (c == 4 || c == 6 || c == 7 ? (total ? 7 : 4) : 0));
+                    celdaExcelNumero(xml, referencia, numero, estilo);
+                } else if (valor instanceof Number numero) {
+                    celdaExcelNumero(xml, referencia, new BigDecimal(numero.toString()), total ? 6 : 0);
+                } else {
+                    celdaExcelTexto(xml, referencia, valor.toString(), total ? 6 : 0);
+                }
+            }
+            xml.append("</row>");
+        }
+        return xml.append("</sheetData><autoFilter ref=\"A4:H").append(filaTotal - 1).append("\"/><pageMargins left=\"0.25\" right=\"0.25\" top=\"0.5\" bottom=\"0.5\" header=\"0.2\" footer=\"0.2\"/><pageSetup orientation=\"landscape\" fitToWidth=\"1\" fitToHeight=\"0\"/></worksheet>").toString();
+    }
+
+    private String estilosExcelRubros() {
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><numFmts count=\"2\"><numFmt numFmtId=\"164\" formatCode=\"&quot;$&quot;#,##0.00\"/><numFmt numFmtId=\"165\" formatCode=\"0.0%\"/></numFmts><fonts count=\"4\"><font><sz val=\"10\"/><name val=\"Arial\"/><family val=\"2\"/></font><font><b/><sz val=\"14\"/><color rgb=\"FF233B50\"/><name val=\"Arial\"/></font><font><i/><sz val=\"9\"/><color rgb=\"FF64748B\"/><name val=\"Arial\"/></font><font><b/><sz val=\"10\"/><color rgb=\"FFFFFFFF\"/><name val=\"Arial\"/></font></fonts><fills count=\"3\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF233B50\"/><bgColor indexed=\"64\"/></patternFill></fill></fills><borders count=\"2\"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style=\"thin\"><color rgb=\"FFCBD5E1\"/></bottom><diagonal/></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs><cellXfs count=\"9\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"1\" xfId=\"0\"/><xf numFmtId=\"0\" fontId=\"2\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/><xf numFmtId=\"0\" fontId=\"3\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\"/><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/><xf numFmtId=\"165\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyBorder=\"1\"/><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyBorder=\"1\"/><xf numFmtId=\"165\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyBorder=\"1\"/></cellXfs></styleSheet>";
+    }
+
+    private void agregarFilaSimple(StringBuilder xml, int numeroFila, List<?> valores, int estilo) {
+        xml.append("<row r=\"").append(numeroFila).append("\">");
+        for (int c = 0; c < valores.size(); c++) {
+            celdaExcelTexto(xml, columnaExcel(c + 1) + numeroFila, valores.get(c).toString(), estilo);
+        }
+        xml.append("</row>");
+    }
+
+    private void celdaExcelTexto(StringBuilder xml, String referencia, String valor, int estilo) {
+        xml.append("<c r=\"").append(referencia).append("\" s=\"").append(estilo).append("\" t=\"inlineStr\"><is><t xml:space=\"preserve\">")
+                .append(escaparXml(valor)).append("</t></is></c>");
+    }
+
+    private void celdaExcelNumero(StringBuilder xml, String referencia, BigDecimal valor, int estilo) {
+        xml.append("<c r=\"").append(referencia).append("\" s=\"").append(estilo).append("\"><v>")
+                .append(valor.stripTrailingZeros().toPlainString()).append("</v></c>");
+    }
+
+    private String escaparXml(String valor) {
+        StringBuilder seguro = new StringBuilder();
+        valor.codePoints().filter(cp -> cp == 9 || cp == 10 || cp == 13 || cp >= 32).forEach(cp -> {
+            switch (cp) {
+                case '&' -> seguro.append("&amp;");
+                case '<' -> seguro.append("&lt;");
+                case '>' -> seguro.append("&gt;");
+                case '"' -> seguro.append("&quot;");
+                case '\'' -> seguro.append("&apos;");
+                default -> seguro.appendCodePoint(cp);
+            }
+        });
+        return seguro.toString();
+    }
+
+    private String columnaExcel(int numero) {
+        StringBuilder columna = new StringBuilder();
+        while (numero > 0) {
+            int resto = (numero - 1) % 26;
+            columna.insert(0, (char) ('A' + resto));
+            numero = (numero - 1) / 26;
+        }
+        return columna.toString();
+    }
+
+    private BigDecimal seguro(BigDecimal valor) { return valor == null ? BigDecimal.ZERO : valor; }
+
+    private void agregarEntrada(ZipOutputStream zip, String nombre, String contenido) throws java.io.IOException {
+        zip.putNextEntry(new ZipEntry(nombre));
+        zip.write(contenido.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        zip.closeEntry();
     }
 
     public byte[] generarPdf(ItemizadoVista itemizado) {
@@ -244,10 +348,6 @@ public class ItemizadoExportService {
 
     private String celda(String valor) {
         return "<td>" + escaparHtml(valor) + "</td>";
-    }
-
-    private String celdaNumero(BigDecimal valor) {
-        return "<td class=\"num\">" + (valor == null ? "" : escaparHtml(formato(valor))) + "</td>";
     }
 
     private String celdaNumeroPlano(BigDecimal valor) {
