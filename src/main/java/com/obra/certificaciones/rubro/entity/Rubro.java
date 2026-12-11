@@ -13,6 +13,7 @@ import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,6 +31,9 @@ public class Rubro {
 
     @Column(columnDefinition = "TEXT")
     private String nombre;
+
+    @Column(precision = 19, scale = 2)
+    private BigDecimal presupuestoBase;
 
     @ManyToOne(fetch = FetchType.LAZY)
     private Rubro padre;

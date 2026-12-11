@@ -11,7 +11,6 @@ import com.obra.certificaciones.oc.entity.ItemOrdenCompra;
 import com.obra.certificaciones.oc.repository.ItemOrdenCompraRepository;
 import com.obra.certificaciones.rubro.entity.Rubro;
 import com.obra.certificaciones.rubro.service.RubroService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,12 +25,21 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class ControlRubroService {
     private final ItemOrdenCompraRepository itemOrdenCompraRepository;
     private final ControlRubroEstimacionRepository estimacionRepository;
     private final RubroService rubroService;
     private final CertificacionCalculoService calculoService;
+
+    public ControlRubroService(ItemOrdenCompraRepository itemOrdenCompraRepository,
+                               ControlRubroEstimacionRepository estimacionRepository,
+                               RubroService rubroService,
+                               CertificacionCalculoService calculoService) {
+        this.itemOrdenCompraRepository = itemOrdenCompraRepository;
+        this.estimacionRepository = estimacionRepository;
+        this.rubroService = rubroService;
+        this.calculoService = calculoService;
+    }
 
     @Transactional(readOnly = true)
     public ControlRubroVista generar(Obra obra) {
@@ -42,9 +50,9 @@ public class ControlRubroService {
             totalMateriales = BigDecimal.ZERO;
         }
 
-        Map<Long, BigDecimal> techos = estimacionRepository.findByObraId(obra.getId()).stream()
-                .filter(estimacion -> estimacion.getRubro() != null)
-                .collect(Collectors.toMap(estimacion -> estimacion.getRubro().getId(), this::techo, (a, b) -> b));
+        Map<Long, BigDecimal> techos = rubroService.listarActivos().stream()
+                .filter(rubro -> rubro.getPresupuestoBase() != null)
+                .collect(Collectors.toMap(Rubro::getId, rubro -> valor(rubro.getPresupuestoBase()), (a, b) -> b));
         Set<Long> rubrosConDatos = itemsManoObra.stream()
                 .map(ItemOrdenCompra::getRubroEntidad)
                 .filter(Objects::nonNull)
@@ -90,7 +98,7 @@ public class ControlRubroService {
 
     @Transactional
     public void guardarTecho(Obra obra, Long rubroId, BigDecimal techoDireccion) {
-        Rubro rubro = rubroService.obtener(rubroId);
+        Rubro rubro = rubroService.actualizarPresupuestoBase(rubroId, valor(techoDireccion));
         ControlRubroEstimacion estimacion = estimacionRepository.findByObraIdAndRubroId(obra.getId(), rubroId)
                 .orElseGet(() -> {
                     ControlRubroEstimacion nueva = new ControlRubroEstimacion();
@@ -170,10 +178,6 @@ public class ControlRubroService {
 
     private BigDecimal importe(ItemOrdenCompra item) {
         return valor(item.getImporte());
-    }
-
-    private BigDecimal techo(ControlRubroEstimacion estimacion) {
-        return valor(estimacion.getTechoDireccion());
     }
 
     private BigDecimal valor(BigDecimal valor) {

@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -56,6 +57,13 @@ public class RubroService {
         Rubro guardado = rubroRepository.save(rubro);
         renumerarCodigosJerarquia();
         return guardado;
+    }
+
+    @Transactional
+    public Rubro actualizarPresupuestoBase(Long id, BigDecimal presupuestoBase) {
+        Rubro rubro = obtener(id);
+        rubro.setPresupuestoBase(presupuestoBase);
+        return rubroRepository.save(rubro);
     }
 
     @Transactional

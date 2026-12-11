@@ -49,24 +49,32 @@ public class ItemizadoExportService {
 
     public byte[] generarExcelRubros(ItemizadoVista itemizado, Map<Long, BigDecimal> montosCertificadosPorItem) {
         List<List<Object>> filas = new ArrayList<>();
-        filas.add(List.of("Nivel", "Código", "Rubro / categoría", "Categoría padre", "Mano de obra estimada ($)", "Avance ejecutado (%)", "Monto ejecutado ($)", "Monto estimado total ($)"));
+        filas.add(List.of("Nivel", "Código", "Rubro / categoría", "Categoría padre", "Mano de obra estimada ($)", "Avance ejecutado (%)", "Monto ejecutado ($)", "Presupuesto base ($)", "Saldo tras certificar ($)", "Diferencia vs. mano de obra estimada ($)", "Estado presupuesto"));
 
         Map<Long, BigDecimal> ejecutadosPorRubro = new HashMap<>();
+        Map<Long, BigDecimal> presupuestosPorRubro = new HashMap<>();
+        Map<Long, Boolean> conPresupuestoPorRubro = new HashMap<>();
         BigDecimal manoObraRaices = BigDecimal.ZERO;
-        BigDecimal estimadoRaices = BigDecimal.ZERO;
         BigDecimal ejecutadoRaices = BigDecimal.ZERO;
         for (ItemizadoNodo raiz : itemizado.raices()) {
             BigDecimal ejecutadoRaiz = acumularEjecutado(raiz, montosCertificadosPorItem, ejecutadosPorRubro);
+            acumularPresupuesto(raiz, presupuestosPorRubro, conPresupuestoPorRubro);
             manoObraRaices = manoObraRaices.add(seguro(raiz.getTotalManoObra()));
-            estimadoRaices = estimadoRaices.add(seguro(raiz.getTotalGeneral()));
             ejecutadoRaices = ejecutadoRaices.add(ejecutadoRaiz);
-            agregarFilasRubro(raiz, "", ejecutadosPorRubro, filas);
+            agregarFilasRubro(raiz, "", ejecutadosPorRubro, presupuestosPorRubro, conPresupuestoPorRubro, filas);
         }
 
         BigDecimal avanceObra = manoObraRaices.signum() == 0
                 ? null
                 : ejecutadoRaices.divide(manoObraRaices, 8, java.math.RoundingMode.HALF_UP);
-        filas.add(java.util.Arrays.asList("", "", "TOTAL OBRA", "Solo rubros de nivel 1", manoObraRaices, avanceObra, ejecutadoRaices, estimadoRaices));
+        BigDecimal presupuestoObra = itemizado.raices().stream()
+                .map(raiz -> seguro(presupuestosPorRubro.get(raiz.getRubro().getId())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal pendienteRaices = presupuestoObra.subtract(ejecutadoRaices);
+        BigDecimal diferenciaObra = presupuestoObra.subtract(manoObraRaices);
+        boolean obraConPresupuesto = itemizado.raices().stream()
+                .anyMatch(raiz -> conPresupuestoPorRubro.getOrDefault(raiz.getRubro().getId(), false));
+        filas.add(java.util.Arrays.asList("", "", "TOTAL OBRA", "Solo rubros de nivel 1", manoObraRaices, avanceObra, ejecutadoRaices, obraConPresupuesto ? presupuestoObra : null, obraConPresupuesto ? pendienteRaices : null, obraConPresupuesto ? diferenciaObra : null, obraConPresupuesto ? estadoPresupuesto(diferenciaObra) : "Sin presupuesto"));
 
         try {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -98,13 +106,32 @@ public class ItemizadoExportService {
         return ejecutado;
     }
 
+    private BigDecimal acumularPresupuesto(ItemizadoNodo nodo,
+                                            Map<Long, BigDecimal> presupuestosPorRubro,
+                                            Map<Long, Boolean> conPresupuestoPorRubro) {
+        BigDecimal presupuesto = seguro(nodo.getRubro().getPresupuestoBase());
+        boolean asignado = nodo.getRubro().getPresupuestoBase() != null;
+        for (ItemizadoNodo hijo : nodo.getHijos()) {
+            presupuesto = presupuesto.add(acumularPresupuesto(hijo, presupuestosPorRubro, conPresupuestoPorRubro));
+            asignado = asignado || conPresupuestoPorRubro.getOrDefault(hijo.getRubro().getId(), false);
+        }
+        presupuestosPorRubro.put(nodo.getRubro().getId(), presupuesto);
+        conPresupuestoPorRubro.put(nodo.getRubro().getId(), asignado);
+        return presupuesto;
+    }
+
     private void agregarFilasRubro(ItemizadoNodo nodo,
                                    String rutaPadre,
                                    Map<Long, BigDecimal> ejecutadosPorRubro,
+                                   Map<Long, BigDecimal> presupuestosPorRubro,
+                                   Map<Long, Boolean> conPresupuestoPorRubro,
                                    List<List<Object>> filas) {
         BigDecimal manoObra = seguro(nodo.getTotalManoObra());
         BigDecimal ejecutado = seguro(ejecutadosPorRubro.get(nodo.getRubro().getId()));
         BigDecimal avance = manoObra.signum() == 0 ? null : ejecutado.divide(manoObra, 8, java.math.RoundingMode.HALF_UP);
+        BigDecimal presupuesto = seguro(presupuestosPorRubro.get(nodo.getRubro().getId()));
+        BigDecimal diferencia = presupuesto.subtract(manoObra);
+        boolean tienePresupuesto = conPresupuestoPorRubro.getOrDefault(nodo.getRubro().getId(), false);
         filas.add(java.util.Arrays.asList(
                 nodo.getNivel() + 1,
                 texto(nodo.getRubro().getCodigo()),
@@ -113,39 +140,54 @@ public class ItemizadoExportService {
                 manoObra,
                 avance,
                 ejecutado,
-                seguro(nodo.getTotalGeneral())
+                tienePresupuesto ? presupuesto : null,
+                tienePresupuesto ? presupuesto.subtract(ejecutado) : null,
+                tienePresupuesto ? diferencia : null,
+                tienePresupuesto ? estadoPresupuesto(diferencia) : "Sin presupuesto"
         ));
         String rutaActual = rutaPadre.isBlank()
                 ? nodo.getRubro().getNombreCompleto()
                 : rutaPadre + " / " + nodo.getRubro().getNombreCompleto();
         for (ItemizadoNodo hijo : nodo.getHijos()) {
-            agregarFilasRubro(hijo, rutaActual, ejecutadosPorRubro, filas);
+            agregarFilasRubro(hijo, rutaActual, ejecutadosPorRubro, presupuestosPorRubro, conPresupuestoPorRubro, filas);
         }
+    }
+
+    private String estadoPresupuesto(BigDecimal diferencia) {
+        if (diferencia.signum() > 0) return "A favor";
+        if (diferencia.signum() < 0) return "En contra";
+        return "Equilibrado";
     }
 
     private String hojaExcelRubros(List<List<Object>> filas) {
         int filaEncabezado = 4;
         int filaTotal = filaEncabezado + filas.size() - 1;
-        StringBuilder xml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView workbookViewId=\"0\" showGridLines=\"0\"><pane ySplit=\"4\" topLeftCell=\"A5\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/><cols>");
-        double[] anchos = {9, 12, 38, 44, 22, 19, 20, 23};
+        StringBuilder xml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetPr><outlinePr summaryBelow=\"1\" summaryRight=\"1\"/></sheetPr><sheetViews><sheetView workbookViewId=\"0\" showGridLines=\"0\"><pane ySplit=\"4\" topLeftCell=\"A5\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/>");
+        xml.append("<cols>");
+        double[] anchos = {9, 12, 38, 44, 22, 19, 20, 21, 24, 36, 17};
         for (int i = 0; i < anchos.length; i++) {
             xml.append("<col min=\"").append(i + 1).append("\" max=\"").append(i + 1).append("\" width=\"").append(anchos[i]).append("\" customWidth=\"1\"/>");
         }
         xml.append("</cols><sheetData>");
         agregarFilaSimple(xml, 1, List.of("Itemizado por rubro"), 1);
-        agregarFilaSimple(xml, 2, List.of("Los importes de cada rubro incluyen sus subrubros. El total de obra suma solo los rubros de nivel 1."), 2);
+        agregarFilaSimple(xml, 2, List.of("El saldo es presupuesto base menos monto certificado. La diferencia es presupuesto base menos mano de obra estimada. Los rubros incluyen subrubros; el total suma solo el nivel 1."), 2);
         agregarFilaSimple(xml, 4, filas.getFirst(), 3);
         for (int i = 1; i < filas.size(); i++) {
             List<Object> fila = filas.get(i);
             int numeroFila = filaEncabezado + i;
             boolean total = i == filas.size() - 1;
-            xml.append("<row r=\"").append(numeroFila).append("\">");
+            int nivelRubro = fila.getFirst() instanceof Number nivel ? Math.max(0, nivel.intValue() - 1) : -1;
+            xml.append("<row r=\"").append(numeroFila).append("\"");
+            if (nivelRubro >= 0) {
+                xml.append(" outlineLevel=\"").append(Math.min(nivelRubro, 7)).append("\"");
+            }
+            xml.append(">");
             for (int c = 0; c < fila.size(); c++) {
                 Object valor = fila.get(c);
                 String referencia = columnaExcel(c + 1) + numeroFila;
                 if (valor == null || valor.toString().isBlank()) continue;
                 if (valor instanceof BigDecimal numero) {
-                    int estilo = (c == 5 ? (total ? 8 : 5) : (c == 4 || c == 6 || c == 7 ? (total ? 7 : 4) : 0));
+                    int estilo = (c == 5 ? (total ? 8 : 5) : (c >= 4 && c <= 9 ? (total ? 7 : 4) : 0));
                     celdaExcelNumero(xml, referencia, numero, estilo);
                 } else if (valor instanceof Number numero) {
                     celdaExcelNumero(xml, referencia, new BigDecimal(numero.toString()), total ? 6 : 0);
@@ -155,7 +197,7 @@ public class ItemizadoExportService {
             }
             xml.append("</row>");
         }
-        return xml.append("</sheetData><autoFilter ref=\"A4:H").append(filaTotal - 1).append("\"/><pageMargins left=\"0.25\" right=\"0.25\" top=\"0.5\" bottom=\"0.5\" header=\"0.2\" footer=\"0.2\"/><pageSetup orientation=\"landscape\" fitToWidth=\"1\" fitToHeight=\"0\"/></worksheet>").toString();
+        return xml.append("</sheetData><autoFilter ref=\"A4:K").append(filaTotal - 1).append("\"/><pageMargins left=\"0.25\" right=\"0.25\" top=\"0.5\" bottom=\"0.5\" header=\"0.2\" footer=\"0.2\"/><pageSetup orientation=\"landscape\" fitToWidth=\"1\" fitToHeight=\"0\"/></worksheet>").toString();
     }
 
     private String estilosExcelRubros() {
