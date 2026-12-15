@@ -11,7 +11,7 @@
     <link th:href="@{/css/certificados-amplios.css(v='20261019-compacto')}" rel="stylesheet">
 <link th:href="@{/css/night.css(v='20261025-2')}" rel="stylesheet">
 <link th:href="@{/css/responsive-tables.css(v='20261025-1')}" rel="stylesheet">
-<link th:href="@{/css/cert-detail-polish.css(v='20261201-2')}" rel="stylesheet">
+<link th:href="@{/css/cert-detail-polish.css(v='20261214-acumulado-lateral')}" rel="stylesheet">
 </head>
 <body class="cert-detail-view">
 <div th:replace="~{fragments/layout :: navbar}"></div>
@@ -167,7 +167,7 @@
                 </div>
             </div>
             <div>
-                <div class="cert-value-stack cert-progress-stack">
+                <div class="cert-value-stack cert-progress-stack cert-money-stack">
                     <div>
                         <span>Anterior</span>
                         <strong th:text="${#numbers.formatDecimal(item.montoAnterior, 1, 'POINT', 2, 'COMMA')}">0,00</strong>

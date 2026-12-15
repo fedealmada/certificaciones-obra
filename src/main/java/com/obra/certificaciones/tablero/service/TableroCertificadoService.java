@@ -33,6 +33,16 @@ public class TableroCertificadoService {
     public record MaterialSeleccionado(Long materialId,String oc,String item,String detalle,BigDecimal importe) {}
     public record ComprasMateriales(List<MaterialCompra> compras,List<MaterialSeleccionado> seleccionados,
             int pagina,int paginas,long cantidad,LocalDate desde,LocalDate hasta,boolean bloqueado) {}
+    public record TareaMaterialVisual(Long id,String codigo,String detalle,String contratista,String rubro,LocalDate fechaOc,
+            BigDecimal total,BigDecimal avanceAcumulado,boolean bloqueada,boolean preparada) {}
+    public record MaterialVisual(Long id,String oc,LocalDate fecha,String proveedor,String item,String detalle,
+            String unidad,BigDecimal cantidad,BigDecimal precio,BigDecimal importe,BigDecimal disponible,
+            boolean vinculado) {}
+    public record VinculoVisual(Long materialId,Long tareaId,BigDecimal importe) {}
+    public record CambioVinculoVisual(String accion,Long materialId,Long tareaId,BigDecimal importe) {}
+    public record PanelMaterialesVisual(List<TareaMaterialVisual> tareas,List<MaterialVisual> materiales,
+            List<VinculoVisual> vinculos,int pagina,int paginas,long cantidad,String busqueda,
+            LocalDate desde,LocalDate hasta,boolean bloqueado) {}
 
     public ComprasMateriales comprasMateriales(Long id,Long itemId,LocalDate desde,LocalDate hasta,String q,Long ocId,int pagina) {
         var t=obtener(id); var tarea=obtenerItem(id,itemId);
@@ -56,6 +66,106 @@ public class TableroCertificadoService {
                         a.getMaterial().getItem(),a.getMaterial().getDetalle(),a.getImporte())).toList();
         return new ComprasMateriales(compras,seleccionados,resultado.getNumber(),resultado.getTotalPages(),
                 resultado.getTotalElements(),inicio,fin,tarea.materialesCerrados()||t.isCerrado()||tieneSiguiente(id));
+    }
+
+    public PanelMaterialesVisual panelMateriales(Long id,String busqueda,int pagina) {
+        var tablero=obtener(id);
+        var tareas=tablero.getItems().stream().filter(i->!i.isGrupo())
+                .filter(i->i.getItemOrdenCompra()==null||tipo(i.getItemOrdenCompra())==CategoriaItem.MANO_OBRA)
+                .toList();
+        var desde=tablero.getFechaDesde(); var hasta=tablero.getFechaHasta();
+        var page=ordenItems.materialesPeriodo(tablero.getObra().getId(),desde,hasta,busqueda==null?"":busqueda.trim(),null,
+                org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),50));
+        var claves=tareas.stream().map(TableroCertificadoItem::claveHistorial).distinct().toList();
+        var asignaciones=claves.isEmpty()?List.<MaterialAsignadoTablero>of():materialesRepository.findByObraIdAndClaveTareaIn(tablero.getObra().getId(),claves);
+        var tareaPorClave=new HashMap<String,TableroCertificadoItem>();
+        tareas.forEach(tarea->tareaPorClave.putIfAbsent(tarea.claveHistorial(),tarea));
+        var materiales=new LinkedHashMap<Long,ItemOrdenCompra>();
+        page.getContent().forEach(material->materiales.put(material.getId(),material));
+        asignaciones.forEach(asignacion->materiales.putIfAbsent(asignacion.getMaterial().getId(),asignacion.getMaterial()));
+        var ids=List.copyOf(materiales.keySet());
+        var usoTotal=new HashMap<Long,BigDecimal>();
+        var usoTablero=new HashMap<Long,BigDecimal>();
+        if(!ids.isEmpty()) materialesRepository.usoTotalPorMaterial(tablero.getObra().getId(),ids)
+                .forEach(uso->usoTotal.put(uso.getMaterialId(),valor(uso.getImporte())));
+        var vinculos=asignaciones.stream().map(asignacion->{
+            usoTablero.merge(asignacion.getMaterial().getId(),valor(asignacion.getImporte()),BigDecimal::add);
+            var tarea=tareaPorClave.get(asignacion.getClaveTarea());
+            return tarea==null?null:new VinculoVisual(asignacion.getMaterial().getId(),tarea.getId(),asignacion.getImporte());
+        }).filter(Objects::nonNull).toList();
+        var nodosMaterial=materiales.values().stream().map(material->{
+            var asignado=usoTablero.getOrDefault(material.getId(),BigDecimal.ZERO);
+            var disponible=valor(material.getImporte()).subtract(usoTotal.getOrDefault(material.getId(),BigDecimal.ZERO)).max(BigDecimal.ZERO);
+            var oc=material.getOrdenCompra();
+            return new MaterialVisual(material.getId(),oc.getNumero(),oc.getFecha(),
+                    oc.getProveedorEntidad()==null?"Sin proveedor":oc.getProveedorEntidad().getNombre(),
+                    material.getItem(),material.getDetalle(),material.getUnidad(),material.getCantidad(),
+                    material.getPrecioUnitario(),valor(material.getImporte()),disponible,asignado.signum()>0);
+        }).toList();
+        var tableroBloqueado=tablero.isCerrado()||tieneSiguiente(id);
+        var nodosTarea=tareas.stream().map(tarea->{
+            var itemOc=tarea.getItemOrdenCompra();
+            var orden=itemOc==null?null:itemOc.getOrdenCompra();
+            var contratista=StringUtils.hasText(tarea.getContratista())?tarea.getContratista():
+                    orden==null||orden.getProveedorEntidad()==null?null:orden.getProveedorEntidad().getNombre();
+            return new TareaMaterialVisual(tarea.getId(),tarea.getItemCodigo(),tarea.getDescripcionTarea(),
+                    contratista,tarea.getRubro(),orden==null?null:orden.getFecha(),tarea.totalTarea(),
+                    tarea.avanceAcumuladoPorcentaje(),tarea.materialesCerrados()||tableroBloqueado,
+                    tarea.materialesPreparados());
+        }).toList();
+        return new PanelMaterialesVisual(nodosTarea,nodosMaterial,vinculos,page.getNumber(),page.getTotalPages(),
+                page.getTotalElements(),busqueda==null?"":busqueda,desde,hasta,tableroBloqueado);
+    }
+
+    @Transactional
+    public BigDecimal vincularMaterialVisual(Long id,Long tareaId,Long materialId,BigDecimal importe) {
+        var tablero=editable(id); var tarea=obtenerItem(id,tareaId);
+        if(tarea.materialesCerrados()) throw new IllegalArgumentException("Los materiales de esta tarea ya están bloqueados.");
+        if(materialId==null||importe==null||importe.signum()<=0) throw new IllegalArgumentException("Elegí un importe positivo para el vínculo.");
+        var material=ordenItems.findById(materialId).orElseThrow(()->new IllegalArgumentException("No se encontró la compra de material."));
+        if(material.getOrdenCompra()==null||!material.getOrdenCompra().getObra().getId().equals(tablero.getObra().getId())||tipo(material)!=CategoriaItem.MATERIAL)
+            throw new IllegalArgumentException("El material no pertenece a esta obra o no es una compra de materiales.");
+        var fechaCompra=material.getOrdenCompra().getFecha();
+        if(fechaCompra==null||fechaCompra.isBefore(tablero.getFechaDesde())||fechaCompra.isAfter(tablero.getFechaHasta()))
+            throw new IllegalArgumentException("La compra está fuera del período de este certificado.");
+        var asignadosActuales=materialesRepository.findByObraIdAndClaveTarea(tablero.getObra().getId(),tarea.claveHistorial());
+        if(asignadosActuales.stream().anyMatch(a->a.getMaterial().getId().equals(materialId)))
+            throw new IllegalArgumentException("Ese material ya está conectado con esta tarea.");
+        var asignaciones=new ArrayList<AsignacionMaterial>();
+        asignadosActuales.forEach(a->asignaciones.add(new AsignacionMaterial(a.getMaterial().getId(),a.getImporte())));
+        asignaciones.add(new AsignacionMaterial(materialId,importe));
+        return asignarMateriales(id,tareaId,asignaciones);
+    }
+
+    @Transactional
+    public BigDecimal desvincularMaterialVisual(Long id,Long tareaId,Long materialId) {
+        var tablero=editable(id); var tarea=obtenerItem(id,tareaId);
+        if(tarea.avanceAcumuladoPorcentaje().signum()!=0)
+            throw new IllegalArgumentException("No se puede desconectar un material de una tarea que ya tiene avance acumulado.");
+        if(tarea.materialesCerrados()) throw new IllegalArgumentException("Los materiales de esta tarea ya están bloqueados.");
+        var actuales=materialesRepository.findByObraIdAndClaveTarea(tablero.getObra().getId(),tarea.claveHistorial());
+        var asignaciones=actuales.stream()
+                .filter(a->!a.getMaterial().getId().equals(materialId))
+                .map(a->new AsignacionMaterial(a.getMaterial().getId(),a.getImporte())).toList();
+        if(asignaciones.size()==actuales.size())
+            throw new IllegalArgumentException("No se encontró ese vínculo para desconectar.");
+        return asignarMateriales(id,tareaId,asignaciones);
+    }
+
+    @Transactional
+    public void guardarCambiosVisuales(Long id,List<CambioVinculoVisual> cambios) {
+        editable(id);
+        for (var cambio : cambios) {
+            if (cambio == null || cambio.materialId() == null || cambio.tareaId() == null)
+                throw new IllegalArgumentException("Hay un cambio de conexión incompleto.");
+            if ("conectar".equals(cambio.accion())) {
+                vincularMaterialVisual(id,cambio.tareaId(),cambio.materialId(),cambio.importe());
+            } else if ("desconectar".equals(cambio.accion())) {
+                desvincularMaterialVisual(id,cambio.tareaId(),cambio.materialId());
+            } else {
+                throw new IllegalArgumentException("Tipo de cambio de conexión no válido.");
+            }
+        }
     }
 
     @Transactional

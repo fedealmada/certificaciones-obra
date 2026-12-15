@@ -2711,7 +2711,7 @@ CREATE TABLE `material_asignado_tablero` (
   KEY `idx_asignacion_material_obra` (`obra_id`,`material_id`),
   KEY `FKcs9vppqh72cs5ntnrb9yqt5jm` (`material_id`),
   CONSTRAINT `FKcs9vppqh72cs5ntnrb9yqt5jm` FOREIGN KEY (`material_id`) REFERENCES `item_orden_compra` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2720,6 +2720,10 @@ CREATE TABLE `material_asignado_tablero` (
 
 LOCK TABLES `material_asignado_tablero` WRITE;
 /*!40000 ALTER TABLE `material_asignado_tablero` DISABLE KEYS */;
+INSERT INTO `material_asignado_tablero` VALUES
+(1,'simende:f4d752d109bca5090d859619:fila:8',390343.68,1,689),
+(2,'simende:f4d752d109bca5090d859619:fila:10',354520.80,1,690),
+(3,'simende:f4d752d109bca5090d859619:fila:11',983233.60,1,694);
 /*!40000 ALTER TABLE `material_asignado_tablero` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -5974,10 +5978,10 @@ INSERT INTO `tablero_certificado_item` VALUES
 (4139,0.00,25.00,100.00,'317.1','Gloria Cristina Coronel',20.00,3840000.00,'Hidrolavado de superficies exteriores donde se aplicará revoque 3 en 1','\0',NULL,'317 / 317.1',0.00,0.00,NULL,211,38400.00,'3.2.2.1 - HIDROLAVADO DE FACHADAS',0.00,NULL,'GL',361,19,0.00,0.00,'d7f87a9d-6c8d-4e6d-af65-e8190b2949ba',NULL,NULL,NULL,'\0',NULL,NULL,NULL),
 (4140,0.00,25.00,100.00,'301.1','Gloria Cristina Coronel',20.00,69134720.00,'Revoque proyectado en Pared, Recuadro balcones, Recuadro Planta Baja, Recuadro Planta Alta, Aristas, Buñas','\0',NULL,'301 / 301.1',0.00,0.00,NULL,212,691347.20,'3.2.2.4 - REVOQUE PROYECTADO',0.00,NULL,'gl',443,19,0.00,0.00,'672201e3-6f94-432b-a36f-cdd7aa120523',NULL,NULL,NULL,'\0',NULL,NULL,NULL),
 (4141,0.00,25.00,1.00,'455.1','Daniela Marisol Paz',20.00,0.00,'SERVICIO DE SEGURIDAD E HIGIENE','\0',NULL,'455 / 455.1',0.00,0.00,NULL,213,1800000.00,NULL,1800000.00,NULL,'GL',661,19,0.00,0.00,'6d4a8c6a-e08d-48d7-8c6f-2366562a385f',NULL,NULL,NULL,'\0',NULL,NULL,NULL),
-(4142,0.00,25.00,58.63,'','',20.00,1172640.00,'Construcción de Contrapiso en pasillo Palier-Escalera - Módulo de Escaleras','\0',NULL,'463.1',0.00,0.00,'Planilla fuente, línea 8. codigo y detalle.',1,20000.00,'',0.00,1172640.00,'m2',696,20,0.00,0.00,'simende:f4d752d109bca5090d859619:fila:8',0.00,NULL,NULL,'\0',1700328.00,NULL,'\0'),
+(4142,0.00,25.00,58.63,'','',20.00,1172640.00,'Construcción de Contrapiso en pasillo Palier-Escalera - Módulo de Escaleras','\0',NULL,'463.1',390343.68,0.00,'Planilla fuente, línea 8. codigo y detalle.',1,20000.00,'',0.00,1172640.00,'m2',696,20,0.00,0.00,'simende:f4d752d109bca5090d859619:fila:8',0.00,NULL,NULL,'\0',NULL,NULL,''),
 (4143,0.00,25.00,831.66,'','',20.00,5821620.00,'Colocación de Carpeta RDC-300 en pisos: P6, P7 y P8.  (Ajusdo 21m2)','\0',NULL,'463.2',0.00,0.00,'Planilla fuente, línea 9. codigo y detalle.',2,7000.00,'',0.00,5821620.00,'m2',697,20,0.00,0.00,'simende:f4d752d109bca5090d859619:fila:9',0.00,NULL,NULL,'\0',8441349.00,NULL,NULL),
-(4144,0.00,25.00,28.00,'','',20.00,2800000.00,'Amure de caños de electricidad sobre losa de piso en: P2, P3, P4, P5. P6, P7 y P8. Incluye la subida del material, hiladas de ladrillos comunes en fosa de ascensores y plenos.','\0',NULL,'463.3',0.00,0.00,'Planilla fuente, línea 10. codigo y detalle.',3,100000.00,'',0.00,2800000.00,'Und.',698,20,0.00,0.00,'simende:f4d752d109bca5090d859619:fila:10',0.00,NULL,NULL,'\0',4060000.00,NULL,NULL),
-(4145,0.00,25.00,80.00,'','',20.00,2400000.00,'Tapar pases de losas, existentes y no utilizado y caños 110, en cocinas y habitaciones, dptos C y D, para en nicho de lavarropas en pisos: P8, P7, P6 y P5.','\0',NULL,'463.4',0.00,0.00,'Planilla fuente, línea 11. codigo y detalle.',4,30000.00,'',0.00,2400000.00,'Und.',699,20,0.00,0.00,'simende:f4d752d109bca5090d859619:fila:11',0.00,NULL,NULL,'\0',3480000.00,NULL,NULL),
+(4144,0.00,25.00,28.00,'','',20.00,2800000.00,'Amure de caños de electricidad sobre losa de piso en: P2, P3, P4, P5. P6, P7 y P8. Incluye la subida del material, hiladas de ladrillos comunes en fosa de ascensores y plenos.','\0',NULL,'463.3',354520.80,0.00,'Planilla fuente, línea 10. codigo y detalle.',3,100000.00,'',0.00,2800000.00,'Und.',698,20,0.00,0.00,'simende:f4d752d109bca5090d859619:fila:10',0.00,NULL,NULL,'\0',NULL,NULL,''),
+(4145,0.00,25.00,80.00,'','',20.00,2400000.00,'Tapar pases de losas, existentes y no utilizado y caños 110, en cocinas y habitaciones, dptos C y D, para en nicho de lavarropas en pisos: P8, P7, P6 y P5.','\0',NULL,'463.4',983233.60,0.00,'Planilla fuente, línea 11. codigo y detalle.',4,30000.00,'',0.00,2400000.00,'Und.',699,20,0.00,0.00,'simende:f4d752d109bca5090d859619:fila:11',0.00,NULL,NULL,'\0',NULL,NULL,''),
 (4146,0.00,25.00,8.00,'','',20.00,1600000.00,'Tapado de cañeria de electricidad en paredes, ancho max. de 5cm por caño. En los Pisos: P4, P5.','\0',NULL,'463.5',0.00,0.00,'Planilla fuente, línea 12. codigo y detalle.',5,200000.00,'',0.00,1600000.00,'Dpto',700,20,0.00,0.00,'simende:f4d752d109bca5090d859619:fila:12',0.00,NULL,NULL,'\0',2320000.00,NULL,NULL),
 (4147,0.00,25.00,75.63,'','',20.00,899997.00,'Demolición de paredes en el Módulo de Bauleras (N-15). Incluye bajada de escomberos.','\0',NULL,'463.6',0.00,0.00,'Planilla fuente, línea 13. codigo y detalle.',6,11900.00,'',0.00,899997.00,'m2',701,20,0.00,0.00,'simende:f4d752d109bca5090d859619:fila:13',0.00,NULL,NULL,'\0',1304995.65,NULL,NULL),
 (4148,0.00,25.00,62.03,'','',20.00,2046914.10,'Construcción de paredes en Módulo de Baulera: Lavanderia, Sala de bombas y la divisoria con la azotea. Incluye la subidade los ladrillos a piso 15','\0',NULL,'463.7',0.00,0.00,'Planilla fuente, línea 14. codigo y detalle.',7,33000.00,'',0.00,2046914.10,'m2',702,20,0.00,0.00,'simende:f4d752d109bca5090d859619:fila:14',0.00,NULL,NULL,'\0',2968025.45,NULL,NULL),
@@ -6280,4 +6284,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-11 16:20:06
+-- Dump completed on 2026-12-15 17:11:26

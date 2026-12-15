@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/theme-init :: init}"></th:block>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Preparar materiales · Certificado general</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css(v='20260730-dark2')}" rel="stylesheet">
+    <link th:href="@{/css/theme.css(v='20260731-night-reset')}" rel="stylesheet">
+    <link th:href="@{/css/design-system.css(v='20260801-doc-folder-page')}" rel="stylesheet">
+    <link th:href="@{/css/tablero-certificados.css(v='20261019-compacto')}" rel="stylesheet">
+    <link th:href="@{/css/tablero-materiales-visuales.css(v='20261215-cables-draft2')}" rel="stylesheet">
+    <script th:src="@{/js/tablero-materiales-visuales.js(v='20261215-cables-draft2')}" defer></script>
+    <link th:href="@{/css/night.css(v='20261025-2')}" rel="stylesheet">
+    <link th:href="@{/css/responsive-tables.css(v='20261025-1')}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="cg-page cg-material-map container-fluid" id="cg-material-map"
+      th:attr="data-guardar-url=@{/tablero-certificados/{id}/preparar-materiales/vinculos/guardar(id=${tablero.id})},data-bloqueado=${panel.bloqueado}">
+    <a class="cg-back" th:href="@{/tablero-certificados/{id}(id=${tablero.id})}"><i class="bi bi-arrow-left"></i> Volver al certificado</a>
+    <header class="cg-header">
+        <div><div class="cg-eyebrow">CERTIFICADO GENERAL N.º <span th:text="${tablero.numero}"></span></div>
+            <h1>Preparación de materiales</h1>
+            <p>Conectá cada compra con la tarea de mano de obra que abastece.</p>
+        </div>
+        <span class="cg-status" th:classappend="${panel.bloqueado ? ' is-closed' : ''}" th:text="${panel.bloqueado ? 'Solo lectura' : 'Edición habilitada'}">Edición</span>
+    </header>
+    <div class="alert alert-warning" id="cg-map-message" role="status" hidden></div>
+    <div class="cg-map-instructions">
+        <span><i class="bi bi-circle-fill is-material"></i> Material</span>
+        <span><i class="bi bi-circle-fill is-labor"></i> Mano de obra</span>
+        <span>Arrastrá desde un punto azul hasta una tarea para conectar. Para desconectar, arrastrá el cable y soltalo en un espacio libre. Solo se permite en tareas con 0 % acumulado.</span>
+        <span class="cg-map-wire-key"><i></i> Guardado</span><span class="cg-map-wire-key is-pending"><i></i> Pendiente</span>
+    </div>
+    <div hidden id="cg-map-existing-links"><span th:each="vinculo : ${panel.vinculos}"
+            th:attr="data-material-id=${vinculo.materialId},data-task-id=${vinculo.tareaId},data-importe=${vinculo.importe}"></span></div>
+    <form class="cg-map-filter" method="get" th:action="@{/tablero-certificados/{id}/preparar-materiales(id=${tablero.id})}">
+        <label for="cg-map-search">Buscar material por código, detalle, OC o proveedor</label>
+        <input class="form-control" id="cg-map-search" name="q" th:value="${panel.busqueda}" placeholder="Ej.: OC 317, cemento, perfil">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Buscar</button>
+        <a class="btn btn-outline-secondary" th:href="@{/tablero-certificados/{id}/preparar-materiales(id=${tablero.id})}">Limpiar</a>
+    </form>
+    <div class="cg-map-pager" th:if="${panel.paginas > 1}">
+        <span th:text="${panel.cantidad + ' compras · página ' + (panel.pagina + 1) + ' de ' + panel.paginas}"></span>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-secondary" th:classappend="${panel.pagina == 0 ? ' disabled' : ''}" th:href="@{/tablero-certificados/{id}/preparar-materiales(id=${tablero.id},q=${panel.busqueda},pagina=${panel.pagina - 1})}">Anterior</a>
+            <a class="btn btn-sm btn-outline-secondary" th:classappend="${panel.pagina + 1 >= panel.paginas ? ' disabled' : ''}" th:href="@{/tablero-certificados/{id}/preparar-materiales(id=${tablero.id},q=${panel.busqueda},pagina=${panel.pagina + 1})}">Siguiente</a>
+        </div>
+    </div>
+    <section class="cg-map-canvas" id="cg-map-canvas" aria-label="Conexiones entre materiales y tareas">
+        <svg class="cg-map-wires" id="cg-map-wires" aria-hidden="true"><g></g></svg>
+        <section class="cg-map-column cg-map-materials" aria-labelledby="cg-map-material-title">
+            <header><div><span class="cg-map-icon is-material"><i class="bi bi-box-seam"></i></span><div><h2 id="cg-map-material-title">Materiales</h2><small th:text="${panel.materiales.size() + ' en esta vista'}">0 materiales</small></div></div></header>
+            <div class="cg-map-list" id="cg-map-material-list">
+                <article class="cg-map-node cg-map-material-node" th:each="material : ${panel.materiales}"
+                         th:attr="data-material-id=${material.id},data-disponible=${material.disponible},data-material-nombre=${material.detalle}">
+                    <div class="cg-map-node-copy">
+                        <div class="cg-map-node-top"><span class="cg-map-code" th:text="${'OC ' + material.oc + (material.item != null ? ' · ' + material.item : '')}">OC · item</span><span class="cg-map-linked" th:if="${material.vinculado}">Conectado</span></div>
+                        <strong th:text="${material.detalle}">Detalle del material</strong>
+                        <small th:text="${material.proveedor + ' · ' + #temporals.format(material.fecha,'dd/MM/yyyy')}">Proveedor · fecha</small>
+                        <small th:text="${#numbers.formatDecimal(material.cantidad,1,'POINT',2,'COMMA') + ' ' + (material.unidad ?: '') + ' · Unitario $ ' + #numbers.formatDecimal(material.precio,1,'POINT',2,'COMMA')}">Cantidad · unitario</small>
+                        <span class="cg-map-available" th:text="${'Disponible para este certificado: $ ' + #numbers.formatDecimal(material.disponible,1,'POINT',2,'COMMA')}">Disponible</span>
+                    </div>
+                    <button class="cg-map-port is-material-port" type="button" aria-label="Arrastrar conexión desde este material" th:disabled="${panel.bloqueado or material.disponible <= 0}"><span></span></button>
+                </article>
+                <p class="cg-map-empty" th:if="${panel.materiales.isEmpty()}">No hay compras de materiales en este período. Cambiá la búsqueda o revisá el período del certificado.</p>
+            </div>
+        </section>
+        <section class="cg-map-column cg-map-labor" aria-labelledby="cg-map-labor-title">
+            <header><div><span class="cg-map-icon is-labor"><i class="bi bi-tools"></i></span><div><h2 id="cg-map-labor-title">Mano de obra</h2><small th:text="${panel.tareas.size() + ' tareas'}">0 tareas</small></div></div></header>
+            <div class="cg-map-list" id="cg-map-labor-list">
+                <article class="cg-map-node cg-map-labor-node" th:classappend="${(!tarea.preparada and tarea.avanceAcumulado.signum() == 0 ? ' is-available' : ' is-existing') + (tarea.avanceAcumulado.signum() > 0 ? ' is-in-progress' : '')}" th:each="tarea : ${panel.tareas}"
+                         th:attr="data-task-id=${tarea.id},data-tarea-nombre=${tarea.detalle},data-bloqueada=${tarea.bloqueada},data-avance-acumulado=${tarea.avanceAcumulado}">
+                    <button class="cg-map-port is-labor-port" type="button" aria-label="Conectar material con esta tarea" th:disabled="${panel.bloqueado or tarea.bloqueada}"><span></span></button>
+                    <div class="cg-map-node-copy">
+                        <div class="cg-map-node-top"><span class="cg-map-code" th:text="${tarea.codigo ?: 'Tarea manual'}">Código</span><div class="cg-map-task-badges"><span class="cg-map-progress" th:classappend="${!tarea.preparada and tarea.avanceAcumulado.signum() == 0 ? ' is-available' : ' is-existing'}" th:text="${tarea.avanceAcumulado.signum() > 0 ? 'Acumulado ' + #numbers.formatDecimal(tarea.avanceAcumulado,1,'POINT',2,'COMMA') + ' %' : (tarea.preparada ? 'Materiales listos · 0 %' : 'Disponible · 0 %')}">Disponible · 0 %</span><span class="cg-map-ready" th:if="${tarea.preparada}">Preparada</span></div></div>
+                        <strong th:text="${tarea.detalle}">Detalle de mano de obra</strong>
+                        <small th:text="${(tarea.contratista ?: 'Sin contratista') + (tarea.rubro != null ? ' · ' + tarea.rubro : '')}">Contratista · rubro</small>
+                        <small th:if="${tarea.fechaOc != null}" th:text="${'OC emitida el ' + #temporals.format(tarea.fechaOc,'dd/MM/yyyy')}">Fecha de OC</small>
+                        <span class="cg-map-total" th:text="${'Presupuesto: $ ' + #numbers.formatDecimal(tarea.total,1,'POINT',2,'COMMA')}">Presupuesto</span>
+                        <small class="cg-map-lock" th:if="${tarea.bloqueada}"><i class="bi bi-lock"></i> Ya certificada</small>
+                        <small class="cg-map-lock" th:if="${tarea.avanceAcumulado.signum() > 0}"><i class="bi bi-link-45deg"></i> No se puede desconectar: ya iniciada</small>
+                    </div>
+                </article>
+                <p class="cg-map-empty" th:if="${panel.tareas.isEmpty()}">Este certificado todavía no tiene tareas de mano de obra.</p>
+            </div>
+        </section>
+    </section>
+    <div class="cg-map-actions" id="cg-map-actions" hidden>
+        <span id="cg-map-pending-count">Cambios pendientes</span>
+        <button class="btn btn-sm btn-primary" id="cg-map-save" type="button"><i class="bi bi-check2"></i> Guardar cambios</button>
+        <button class="btn btn-sm btn-outline-secondary" id="cg-map-cancel" type="button"><i class="bi bi-x-lg"></i> Cancelar</button>
+    </div>
+    <div class="cg-map-legend"><i class="bi bi-info-circle"></i> Cada conexión conserva el importe asignado. Las compras ya vinculadas a certificados anteriores se muestran como conexiones existentes.</div>
+</main>
+</body>
+</html>

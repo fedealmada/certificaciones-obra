@@ -82,10 +82,20 @@ public class CertificadosQuincenalesService {
         var cert = items.getFirst().getCertificacion();
         var oc = cert.getOrdenCompra();
         var proveedor = oc.getProveedorEntidad();
+        Map<Long, com.obra.certificaciones.certificacion.dto.ItemCertificacionCalculado> detallePorItem = calculo.calcularDetalle(cert).stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        detalle -> detalle.itemOrdenCompra().getId(),
+                        detalle -> detalle,
+                        (a, b) -> b));
         List<Tarea> tareas = items.stream().sorted(Comparator.comparing(i -> i.getItemOrdenCompra().getId()))
-                .map(i -> new Tarea(i.getItemOrdenCompra().getItem(), i.getItemOrdenCompra().getDetalle(),
-                        i.getItemOrdenCompra().getUnidad(), i.getPorcentajeActual(),
-                        i.getMontoActual(), tipo(i), i.getCantidadActual())).toList();
+                .map(i -> {
+                    var detalle = detallePorItem.get(i.getItemOrdenCompra().getId());
+                    BigDecimal anterior = detalle == null ? BigDecimal.ZERO : detalle.porcentajeAnterior();
+                    BigDecimal acumulado = detalle == null ? i.getPorcentajeActual() : detalle.porcentajeAcumulado();
+                    return new Tarea(i.getItemOrdenCompra().getItem(), i.getItemOrdenCompra().getDetalle(),
+                        i.getItemOrdenCompra().getUnidad(), anterior, i.getPorcentajeActual(), acumulado,
+                        i.getMontoActual(), tipo(i), i.getCantidadActual());
+                }).toList();
         String tipo = tareas.stream().map(Tarea::tipo).distinct().count() > 1 ? "Mano de obra y servicios" : tareas.getFirst().tipo();
         var liquidacion = ajustes.liquidar(cert, tareas.stream().map(Tarea::importe).reduce(BigDecimal.ZERO, BigDecimal::add));
         return new Certificado(cert.getId(), cert.getNumero(), cert.getFecha(), oc.getId(), oc.getNumero(),

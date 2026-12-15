@@ -69,32 +69,32 @@ public class CertificadosQuincenalesController {
         YearMonth periodo = periodo(mes, service.mesesDisponibles(obra.getId()));
         ResumenQuincenal resumen = service.resumir(obra.getId(), periodo, proveedorId, quincena);
         StringBuilder csv = new StringBuilder("\uFEFF");
-        fila(csv, "Obra", "Mes de trabajo", "Quincena", "Proveedor", "OC", "Certificado", "Fecha de emision", "Codigo tarea", "Tarea", "Unidad", "Avance actual (%)", "Importe certificado", "Tipo", "Cantidad actual");
+        fila(csv, "Obra", "Mes de trabajo", "Quincena", "Proveedor", "OC", "Certificado", "Fecha de emision", "Codigo tarea", "Tarea", "Unidad", "Avance anterior (%)", "Avance actual (%)", "Avance acumulado a esa fecha (%)", "Importe certificado", "Tipo", "Cantidad actual");
         for (var c : resumen.certificados()) {
             for (var t : c.tareas()) {
                 fila(csv, obra.getNombre(), periodo.toString(), String.valueOf(c.quincena()), c.proveedor(), c.ordenNumero(),
                         String.valueOf(c.numero()), c.fecha().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), t.codigo(),
-                        t.descripcion(), t.unidad(), decimal(t.porcentaje()), decimal(t.importe()), t.tipo(), t.cantidad() == null ? "" : decimal(t.cantidad()));
+                        t.descripcion(), t.unidad(), decimal(t.porcentajeAnterior()), decimal(t.porcentaje()), decimal(t.porcentajeAcumulado()), decimal(t.importe()), t.tipo(), t.cantidad() == null ? "" : decimal(t.cantidad()));
             }
             BigDecimal diferenciaBruto = c.liquidacion().bruto().subtract(c.tareas().stream().map(ResumenQuincenal.Tarea::importe).reduce(BigDecimal.ZERO, BigDecimal::add));
             if (diferenciaBruto.signum() != 0) {
                 fila(csv, obra.getNombre(), periodo.toString(), String.valueOf(c.quincena()), c.proveedor(), c.ordenNumero(),
                         String.valueOf(c.numero()), c.fecha().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), "BRUTO ORIGINAL",
-                        "Diferencia entre bruto original informado y suma de tareas", "", "", decimal(diferenciaBruto), "Conciliacion de bruto", "");
+                        "Diferencia entre bruto original informado y suma de tareas", "", "", "", "", decimal(diferenciaBruto), "Conciliacion de bruto", "");
             }
             if (c.liquidacion().retencion().signum() != 0) {
                 fila(csv, obra.getNombre(), periodo.toString(), String.valueOf(c.quincena()), c.proveedor(), c.ordenNumero(),
                         String.valueOf(c.numero()), c.fecha().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), "FONDO REPARO",
-                        "Retencion sobre trabajos certificados", "", decimal(c.liquidacion().porcentajeFondo()),
+                        "Retencion sobre trabajos certificados", "", "", decimal(c.liquidacion().porcentajeFondo()), "",
                         decimal(c.liquidacion().retencion().negate()), "Retencion", "");
             }
             if (c.liquidacion().cac().signum() != 0 || c.liquidacion().pendiente() || !c.liquidacion().estadoCac().equals("Sin CAC")) {
                 fila(csv, obra.getNombre(), periodo.toString(), String.valueOf(c.quincena()), c.proveedor(), c.ordenNumero(),
                         String.valueOf(c.numero()), c.fecha().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), "CAC",
-                        c.liquidacion().estadoCac(), "", decimal(c.liquidacion().porcentajeCac()), decimal(c.liquidacion().cac()), "Ajuste CAC", "");
+                        c.liquidacion().estadoCac(), "", "", decimal(c.liquidacion().porcentajeCac()), "", decimal(c.liquidacion().cac()), "Ajuste CAC", "");
             }
         }
-        fila(csv, "TOTAL", "", "", "", "", "", "", "", "", "", "", decimal(resumen.totalVisible()), "", "");
+        fila(csv, "TOTAL", "", "", "", "", "", "", "", "", "", "", "", "", decimal(resumen.totalVisible()), "", "");
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=certificados-quincenales-" + periodo + ".csv")
                 .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8)).body(csv.toString().getBytes(StandardCharsets.UTF_8));
     }

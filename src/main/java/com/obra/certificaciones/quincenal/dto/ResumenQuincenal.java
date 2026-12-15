@@ -14,8 +14,9 @@ public record ResumenQuincenal(List<ProveedorResumen> proveedores, List<Certific
     public record OpcionProveedor(Long id, String nombre) { }
     public record ProveedorResumen(Long id, String nombre, BigDecimal primera, BigDecimal segunda,
                                    BigDecimal total, int cantidad, Totales totales) { }
-    public record Tarea(String codigo, String descripcion, String unidad, BigDecimal porcentaje,
-                        BigDecimal importe, String tipo, BigDecimal cantidad) { }
+    public record Tarea(String codigo, String descripcion, String unidad, BigDecimal porcentajeAnterior,
+                        BigDecimal porcentaje, BigDecimal porcentajeAcumulado, BigDecimal importe,
+                        String tipo, BigDecimal cantidad) { }
     public record Certificado(Long id, Integer numero, LocalDate fecha, Long ordenId, String ordenNumero,
                               Long proveedorId, String proveedor, int quincena, BigDecimal importe,
                               List<Tarea> tareas, String tipo, LiquidacionCertificado liquidacion) { }

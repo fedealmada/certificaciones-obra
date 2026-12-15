@@ -101,6 +101,15 @@ html[data-theme] body.cert-detail-view .cert-value-stack > div.is-current strong
 html[data-theme] body.cert-detail-view .cert-progress-stack > div:first-child { background: #edf3fc; border-color: #d9e4f5; }
 html[data-theme] body.cert-detail-view .cert-progress-stack > div:first-child strong { color: #416aa9; }
 html[data-theme] body.cert-detail-view .cert-progress-stack > div.is-total { background: #f7f8fa; }
+html[data-theme] body.cert-detail-view .cert-progress-stack:not(.cert-money-stack) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-theme] body.cert-detail-view .cert-progress-stack:not(.cert-money-stack) > div:first-child { grid-column: 1 / -1; }
+html[data-theme] body.cert-detail-view .cert-progress-stack:not(.cert-money-stack) > div.is-current,
+html[data-theme] body.cert-detail-view .cert-progress-stack:not(.cert-money-stack) > div.is-total { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .12rem; }
+html[data-theme] body.cert-detail-view .cert-progress-stack:not(.cert-money-stack) > div.is-total { padding-top: .34rem; border-top: 0; }
+html[data-theme] body.cert-detail-view .cert-progress-stack:not(.cert-money-stack) > div.is-current span,
+html[data-theme] body.cert-detail-view .cert-progress-stack:not(.cert-money-stack) > div.is-total span { font-size: .58rem; }
+html[data-theme] body.cert-detail-view .cert-progress-stack:not(.cert-money-stack) > div.is-current strong,
+html[data-theme] body.cert-detail-view .cert-progress-stack:not(.cert-money-stack) > div.is-total strong { width: 100%; text-align: left; }
 html[data-theme] body.cert-detail-view .cert-items-total { padding: .62rem .72rem; font-size: .7rem; font-weight: 650; }
 
 html[data-theme="dark"] body.cert-detail-view .cert-detail-progress-track { background: var(--ui-surface-muted, #273247); }

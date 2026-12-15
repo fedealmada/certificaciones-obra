@@ -36,6 +36,30 @@ public class TableroCertificadoController {
         return red(service.crear(obras.obraActiva(s),nombre,fechaDesde,fechaHasta).getId());
     }
     @GetMapping("/{id}") public String detalle(@PathVariable Long id,Model m) { cargar(id,m,null); return "tablero/detalle"; }
+    @GetMapping("/{id}/preparar-materiales") public String prepararMateriales(@PathVariable Long id,
+            @RequestParam(defaultValue="") String q,@RequestParam(defaultValue="0") int pagina,Model m) {
+        m.addAttribute("tablero",service.obtener(id));
+        m.addAttribute("panel",service.panelMateriales(id,q,pagina));
+        return "tablero/preparar-materiales";
+    }
+    @PostMapping("/{id}/preparar-materiales/vinculos") @ResponseBody
+    public ResponseEntity<?> vincularMaterialVisual(@PathVariable Long id,@RequestParam Long tareaId,
+            @RequestParam Long materialId,@RequestParam BigDecimal importe) {
+        try { return ResponseEntity.ok(Map.of("importeTotal",service.vincularMaterialVisual(id,tareaId,materialId,importe))); }
+        catch(IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("error",e.getMessage())); }
+    }
+    @PostMapping("/{id}/preparar-materiales/vinculos/desconectar") @ResponseBody
+    public ResponseEntity<?> desvincularMaterialVisual(@PathVariable Long id,@RequestParam Long tareaId,
+            @RequestParam Long materialId) {
+        try { return ResponseEntity.ok(Map.of("importeTotal",service.desvincularMaterialVisual(id,tareaId,materialId))); }
+        catch(IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("error",e.getMessage())); }
+    }
+    @PostMapping("/{id}/preparar-materiales/vinculos/guardar") @ResponseBody
+    public ResponseEntity<?> guardarCambiosVisuales(@PathVariable Long id,
+            @RequestBody List<TableroCertificadoService.CambioVinculoVisual> cambios) {
+        try { service.guardarCambiosVisuales(id,cambios); return ResponseEntity.ok(Map.of("guardado",true)); }
+        catch(IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("error",e.getMessage())); }
+    }
     private void cargar(Long id,Model m,AvancesTableroForm f) {
         var t=service.obtener(id); m.addAttribute("tablero",t); m.addAttribute("totales",service.totales(id)); m.addAttribute("tieneSiguiente",service.tieneSiguiente(id));
         var valores=new HashMap<Long,BigDecimal>(); if(f!=null) f.getFilas().forEach(i->{if(i.getPorcentaje()!=null) valores.put(i.getId(),i.getPorcentaje());}); m.addAttribute("avancesActuales",valores);
