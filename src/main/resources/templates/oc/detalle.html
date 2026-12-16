@@ -13,6 +13,7 @@
 <link th:href="@{/css/responsive-tables.css(v='20261025-1')}" rel="stylesheet">
 <link th:href="@{/css/oc-compact.css(v='20261201-1')}" rel="stylesheet">
 <link th:href="@{/css/cert-detail-polish.css(v='20261201-2')}" rel="stylesheet">
+<link th:href="@{/css/oc-detail-status.css(v='20261216-10')}" rel="stylesheet">
 </head>
 <body class="oc-labels oc-detail-view">
 <div th:replace="~{fragments/layout :: navbar}"></div>
@@ -33,7 +34,8 @@
         <a class="work-action-link" href="#items-orden">Ver items cargados</a>
     </div>
 </div>
-<main class="container oc-detail-page">
+<main class="container oc-detail-page"
+      th:classappend="${ordenCertificable ? (ordenCerrada ? ' is-oc-closed' : ' is-oc-open') : (ordenMaterial ? (estadoEntregaOrden.name() == 'COMPLETO' ? ' is-oc-closed' : ' is-oc-open') : ' is-oc-record')}">
     <div class="page-navigation mb-3">
         <a th:href="@{/}"><i class="bi bi-house"></i> Inicio</a>
         <i class="bi bi-chevron-right"></i>
@@ -42,7 +44,8 @@
         <span th:text="'OC ' + ${orden.numero}">OC</span>
     </div>
 
-    <div class="document-header oc-detail-header mb-4">
+    <div class="document-header oc-detail-header mb-4"
+         th:classappend="${ordenCertificable ? (ordenCerrada ? ' is-oc-closed' : ' is-oc-open') : (ordenMaterial ? (estadoEntregaOrden.name() == 'COMPLETO' ? ' is-oc-closed' : ' is-oc-open') : ' is-oc-record')}">
         <div class="document-title-block">
             <div class="document-kicker">Orden de compra</div>
             <div class="oc-title-status-row">
@@ -50,14 +53,14 @@
                 <span class="badge text-bg-info" th:if="${ordenCertificable}" th:text="${orden.porCantidad ? 'Por cantidad' : 'Por porcentaje'}"></span>
                 <span th:if="${ordenMaterial}"
                       class="delivery-status-pill"
-                      th:classappend="${estadoEntregaOrden.name() == 'COMPLETO' ? ' is-complete' : (estadoEntregaOrden.name() == 'PARCIAL' ? ' is-partial' : ' is-pending')}"
-                      th:text="${estadoEntregaOrden.name() == 'COMPLETO' ? 'ENTREGA COMPLETA' : (estadoEntregaOrden.name() == 'PARCIAL' ? 'ENTREGA PARCIAL' : 'ENTREGA PENDIENTE')}">ENTREGA PENDIENTE</span>
+                      th:classappend="${estadoEntregaOrden.name() == 'COMPLETO' ? ' is-work-closed' : (estadoEntregaOrden.name() == 'PARCIAL' ? ' is-partial' : ' is-pending')}"
+                      th:text="${estadoEntregaOrden.name() == 'COMPLETO' ? 'OC CERRADA · ENTREGA COMPLETA' : (estadoEntregaOrden.name() == 'PARCIAL' ? 'OC ABIERTA · ENTREGA PARCIAL' : 'OC ABIERTA · ENTREGA PENDIENTE')}">OC ABIERTA</span>
                 <span th:if="${ordenCertificable}"
                       class="delivery-status-pill"
                       th:classappend="${ordenCerrada == true ? ' is-work-closed' : ' is-work-open'}"
                       th:text="${ordenCerrada == true ? 'CERRADA' : 'ABIERTA'}">ABIERTA</span>
                 <span th:if="${ordenSoloRegistro}"
-                      class="delivery-status-pill is-record-only">SOLO REGISTRO</span>
+                      class="delivery-status-pill is-record-only">SOLO REGISTRO · SIN CIERRE</span>
             </div>
             <div class="document-subtitle">
                 <a class="provider-inline-link"
@@ -68,13 +71,13 @@
             </div>
         </div>
         <div class="document-actions">
-            <a class="btn btn-outline-primary" th:if="${ordenCertificable}" th:href="@{/oc/{id}/ajustes(id=${orden.id})}"><i class="bi bi-calculator"></i> Fondo de reparo y CAC</a>
-            <a class="btn btn-primary" th:if="${ordenMaterial}" th:href="@{/materiales/oc/{id}/recepciones/nueva(id=${orden.id})}"><i class="bi bi-truck"></i> Nueva entrega</a>
-            <a class="btn btn-outline-primary" th:if="${ordenMaterial}" th:href="@{/materiales/oc/{id}(id=${orden.id})}"><i class="bi bi-box-seam"></i> Ver entregas</a>
-            <a class="btn btn-primary" th:if="${ordenCertificable}" th:href="@{/oc/{id}/certificaciones/nueva(id=${orden.id})}"><i class="bi bi-plus-lg"></i> Nuevo Certificado</a>
-            <a class="btn btn-outline-secondary" th:href="@{/oc/{id}/editar(id=${orden.id})}"><i class="bi bi-pencil-square"></i> Editar OC</a>
+            <a class="btn oc-detail-action is-blue" th:if="${ordenCertificable}" th:href="@{/oc/{id}/ajustes(id=${orden.id})}"><i class="bi bi-calculator"></i> Fondo de reparo y CAC</a>
+            <a class="btn oc-detail-action is-teal" th:if="${ordenMaterial}" th:href="@{/materiales/oc/{id}/recepciones/nueva(id=${orden.id})}"><i class="bi bi-truck"></i> Nueva entrega</a>
+            <a class="btn oc-detail-action is-cyan" th:if="${ordenMaterial}" th:href="@{/materiales/oc/{id}(id=${orden.id})}"><i class="bi bi-box-seam"></i> Ver entregas</a>
+            <a class="btn oc-detail-action is-violet" th:if="${ordenCertificable}" th:href="@{/oc/{id}/certificaciones/nueva(id=${orden.id})}"><i class="bi bi-plus-lg"></i> Nuevo Certificado</a>
+            <a class="btn oc-detail-action is-slate" th:href="@{/oc/{id}/editar(id=${orden.id})}"><i class="bi bi-pencil-square"></i> Editar OC</a>
             <form method="post" th:action="@{/oc/{id}/eliminar(id=${orden.id})}" onsubmit="return confirm('Eliminar esta orden de compra? Se eliminaran tambien sus items, certificados o recepciones asociadas.');">
-                <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Eliminar OC</button>
+                <button class="btn oc-detail-action is-red" type="submit"><i class="bi bi-trash"></i> Eliminar OC</button>
             </form>
         </div>
     </div>
@@ -134,7 +137,8 @@
             <div class="ticket-summary-card is-balance" th:if="${ordenMaterial}"><span>Pendiente entrega</span><strong th:text="${#numbers.formatDecimal(totalMaterialPendienteCantidad, 1, 'POINT', 2, 'COMMA')}">0,00</strong></div>
         </div>
 
-        <div class="oc-total-progress" th:if="${ordenCertificable}">
+        <div class="oc-total-progress" th:if="${ordenCertificable}"
+             th:classappend="${ordenCerrada ? ' is-oc-closed' : ' is-oc-open'}">
             <div class="oc-total-progress-head">
                 <div>
                     <span>Avance acumulado certificado</span>
@@ -143,11 +147,12 @@
                 <small th:text="${#numbers.formatDecimal(totalCertificado, 1, 'POINT', 2, 'COMMA') + ' certificado de ' + #numbers.formatDecimal(totalCertificable, 1, 'POINT', 2, 'COMMA') + ' certificable'}">0,00 certificado</small>
             </div>
             <div class="oc-total-progress-track">
-                <div class="oc-total-progress-fill" th:data-progress="${porcentajeAvanceOcBarra}"></div>
+                <div class="oc-total-progress-fill" th:classappend="${ordenCerrada ? ' is-oc-closed' : ' is-oc-open'}" th:data-progress="${porcentajeAvanceOcBarra}"></div>
             </div>
         </div>
 
-        <div class="oc-total-progress" th:if="${ordenMaterial}">
+        <div class="oc-total-progress" th:if="${ordenMaterial}"
+             th:classappend="${estadoEntregaOrden.name() == 'COMPLETO' ? ' is-oc-closed' : ' is-oc-open'}">
             <div class="oc-total-progress-head">
                 <div>
                     <span>Recepcion acumulada de entregas</span>
@@ -156,7 +161,7 @@
                 <small th:text="${#numbers.formatDecimal(totalMaterialRecibidoCantidad, 1, 'POINT', 2, 'COMMA') + ' recibido de ' + #numbers.formatDecimal(totalMaterialCompradoCantidad, 1, 'POINT', 2, 'COMMA') + ' previsto'}">0,00 recibido</small>
             </div>
             <div class="oc-total-progress-track">
-                <div class="oc-total-progress-fill is-material" th:data-progress="${porcentajeRecepcionOcBarra}"></div>
+                <div class="oc-total-progress-fill is-material" th:classappend="${estadoEntregaOrden.name() == 'COMPLETO' ? ' is-oc-closed' : ' is-oc-open'}" th:data-progress="${porcentajeRecepcionOcBarra}"></div>
             </div>
         </div>
 

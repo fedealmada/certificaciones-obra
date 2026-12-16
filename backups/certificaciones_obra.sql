@@ -88,7 +88,7 @@ CREATE TABLE `carpeta_documentacion` (
   CONSTRAINT `FK3d1lg2ykqcn6isqw2mv56s4n1` FOREIGN KEY (`obra_id`) REFERENCES `obra` (`id`),
   CONSTRAINT `FK5wbfv2g57d8pucghhijf9m37j` FOREIGN KEY (`proveedor_id`) REFERENCES `proveedor` (`id`),
   CONSTRAINT `FKbdpiv3n0rrvp9f343m3kti1f8` FOREIGN KEY (`padre_id`) REFERENCES `carpeta_documentacion` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=106 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=107 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -202,7 +202,8 @@ INSERT INTO `carpeta_documentacion` VALUES
 (102,'\0','\0','Inceobras',1,74,NULL,'#407761',8,NULL),
 (103,'\0','\0','Inceobras',1,74,NULL,'#407761',8,NULL),
 (104,'\0','\0','Inceobras',1,74,NULL,'#407761',8,NULL),
-(105,'\0','\0','Inceobras',1,74,NULL,'#407761',8,NULL);
+(105,'\0','\0','Inceobras',1,74,NULL,'#407761',8,NULL),
+(106,'\0','\0','Inceobras',1,74,NULL,'#407761',8,NULL);
 /*!40000 ALTER TABLE `carpeta_documentacion` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -264,7 +265,7 @@ CREATE TABLE `certificacion` (
   PRIMARY KEY (`id`),
   KEY `FK8v5msi0r4n594mi7gm7qb3c5x` (`orden_compra_id`),
   CONSTRAINT `FK8v5msi0r4n594mi7gm7qb3c5x` FOREIGN KEY (`orden_compra_id`) REFERENCES `orden_compra` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=312 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=316 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -579,7 +580,11 @@ INSERT INTO `certificacion` VALUES
 (308,'2026-11-28',5,'',256,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'','2026-12-04'),
 (309,'2026-10-28',3,'',233,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-04'),
 (310,'2026-11-11',4,'',233,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-04'),
-(311,'2026-11-24',5,'',233,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-04');
+(311,'2026-11-24',5,'',233,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-04'),
+(312,'2026-12-07',6,'',233,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-16'),
+(313,'2026-12-16',7,'',233,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-16'),
+(314,'2026-12-09',2,'',282,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'','2026-12-16'),
+(315,'2026-10-26',3,'',231,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'\0','2026-12-16');
 /*!40000 ALTER TABLE `certificacion` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -902,7 +907,7 @@ CREATE TABLE `item_certificacion` (
   KEY `FKaan68xur1an6dxksfsc1vf71` (`item_orden_compra_id`),
   CONSTRAINT `FKaan68xur1an6dxksfsc1vf71` FOREIGN KEY (`item_orden_compra_id`) REFERENCES `item_orden_compra` (`id`),
   CONSTRAINT `FKsm8lnil2mrk0drxbst234t3k6` FOREIGN KEY (`certificacion_id`) REFERENCES `certificacion` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=569 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=573 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1421,7 +1426,11 @@ INSERT INTO `item_certificacion` VALUES
 (565,8.33,308,766,1.000000),
 (566,6.59,309,721,NULL),
 (567,7.33,310,721,NULL),
-(568,8.31,311,721,NULL);
+(568,8.31,311,721,NULL),
+(569,8.60,312,721,NULL),
+(570,6.14,313,721,NULL),
+(571,25.00,314,859,1.000000),
+(572,25.00,315,715,NULL);
 /*!40000 ALTER TABLE `item_certificacion` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -6284,4 +6293,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-15 17:11:26
+-- Dump completed on 2026-12-16 17:10:35
