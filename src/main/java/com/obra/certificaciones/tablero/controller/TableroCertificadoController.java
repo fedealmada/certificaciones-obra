@@ -92,6 +92,11 @@ public class TableroCertificadoController {
         catch(IllegalArgumentException e) { datos.setId(itemId); var original=service.obtenerItem(id,itemId); datos.setAvanceAnteriorPorcentaje(original.getAvanceAnteriorPorcentaje()); datos.setAvanceCertificadoPorcentaje(original.getAvanceCertificadoPorcentaje()); datos.setMontoAnteriorFijo(original.getMontoAnteriorFijo()); datos.setItemOrdenCompra(original.getItemOrdenCompra()); m.addAttribute("tablero",service.obtener(id)); m.addAttribute("fila",datos); m.addAttribute("error",e.getMessage()); return "tablero/item"; }
     }
     @PostMapping("/{id}/items/{itemId}/eliminar") public String quitar(@PathVariable Long id,@PathVariable Long itemId,RedirectAttributes r) { service.eliminarItem(id,itemId); r.addFlashAttribute("success","Tarea quitada del borrador."); return red(id); }
+    @PostMapping("/{id}/items/{itemId}/materiales/bloqueo") public String bloqueoMateriales(@PathVariable Long id,@PathVariable Long itemId,@RequestParam boolean bloqueado,RedirectAttributes r) {
+        service.cambiarBloqueoMateriales(id,itemId,bloqueado);
+        r.addFlashAttribute("success",bloqueado?"Materiales bloqueados para esta tarea.":"Materiales desbloqueados. Ya podés volver a editarlos.");
+        return red(id)+"/items/"+itemId+"/editar";
+    }
     @GetMapping("/{id}/agregar-oc") public String elegir(@PathVariable Long id,Model m) { m.addAttribute("tablero",service.obtener(id)); m.addAttribute("candidatos",service.candidatos(id)); return "tablero/seleccionar"; }
     @PostMapping("/{id}/agregar-oc") public String agregar(@PathVariable Long id,@RequestParam(required=false) List<Long> items,RedirectAttributes r) { int n=service.agregarItemsOc(id,items==null?List.of():items); r.addFlashAttribute("success",n+" tareas agregadas. Definí el avance de cobro en la planilla."); return red(id); }
     @PostMapping("/{id}/importar-items") public String detectar(@PathVariable Long id,RedirectAttributes r) { int n=service.importarItemsCertificadosPeriodo(id); r.addFlashAttribute("success",n+" tareas del período agregadas como presupuesto, sin copiar su avance real."); return red(id); }

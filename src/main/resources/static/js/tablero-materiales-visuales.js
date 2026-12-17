@@ -35,9 +35,15 @@
   const changes = () => {
     const before = new Map(baseline.map(link => [keyOf(link), link]));
     const after = new Map(links.map(link => [keyOf(link), link]));
+    const payload = (accion, link) => ({
+      accion,
+      materialId: Number(link.materialId),
+      tareaId: Number(link.taskId),
+      importe: Number(link.importe)
+    });
     return [
-      ...[...before].filter(([key]) => !after.has(key)).map(([, link]) => ({ accion: 'desconectar', ...link })),
-      ...[...after].filter(([key]) => !before.has(key)).map(([, link]) => ({ accion: 'conectar', ...link }))
+      ...[...before].filter(([key]) => !after.has(key)).map(([, link]) => payload('desconectar', link)),
+      ...[...after].filter(([key]) => !before.has(key)).map(([, link]) => payload('conectar', link))
     ];
   };
   const showMessage = (text, kind = 'warning') => {
@@ -64,6 +70,15 @@
       path.dataset.taskId = link.taskId;
       path.setAttribute('aria-label', `${savedKeys.has(keyOf(link)) ? 'Conexión guardada' : 'Conexión pendiente'}; arrastrar fuera de una tarjeta para desconectar`);
       group.append(path);
+    }
+    const assignedByTask = new Map();
+    for (const link of links) assignedByTask.set(link.taskId, (assignedByTask.get(link.taskId) || 0) + Number(link.importe));
+    for (const node of canvas.querySelectorAll('[data-task-id]')) {
+      const assigned = node.querySelector('.cg-map-assigned');
+      if (!assigned) continue;
+      const amount = assignedByTask.get(node.dataset.taskId) || 0;
+      assigned.dataset.assignedTotal = String(amount);
+      assigned.textContent = `Materiales asignados: $ ${amount.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
     if (preview) {
       const path = document.createElementNS(ns, 'path');

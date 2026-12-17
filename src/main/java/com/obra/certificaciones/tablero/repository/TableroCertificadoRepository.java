@@ -15,13 +15,13 @@ public interface TableroCertificadoRepository extends JpaRepository<TableroCerti
 
     boolean existsByAnteriorId(Long anteriorId);
 
-    @EntityGraph(attributePaths = {"obra", "items", "items.itemOrdenCompra"})
+    @EntityGraph(attributePaths = {"obra", "items", "items.itemOrdenCompra", "items.itemOrdenCompra.ordenCompra"})
     List<TableroCertificado> findByObraIdOrderByFechaHastaDescIdDesc(Long obraId);
 
     @Override
-    @EntityGraph(attributePaths = {"obra", "items", "items.itemOrdenCompra"})
+    @EntityGraph(attributePaths = {"obra", "items", "items.itemOrdenCompra", "items.itemOrdenCompra.ordenCompra"})
     Optional<TableroCertificado> findById(Long id);
 
-    @EntityGraph(attributePaths = {"obra", "items", "items.itemOrdenCompra"})
+    @EntityGraph(attributePaths = {"obra", "items", "items.itemOrdenCompra", "items.itemOrdenCompra.ordenCompra"})
     Optional<TableroCertificado> findFirstByObraIdAndFechaHastaLessThanEqualOrderByFechaHastaDescIdDesc(Long obraId, LocalDate fechaHasta);
 }

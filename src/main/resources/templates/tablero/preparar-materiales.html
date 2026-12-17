@@ -10,7 +10,7 @@
     <link th:href="@{/css/design-system.css(v='20260801-doc-folder-page')}" rel="stylesheet">
     <link th:href="@{/css/tablero-certificados.css(v='20261019-compacto')}" rel="stylesheet">
     <link th:href="@{/css/tablero-materiales-visuales.css(v='20261215-cables-draft2')}" rel="stylesheet">
-    <script th:src="@{/js/tablero-materiales-visuales.js(v='20261215-cables-draft2')}" defer></script>
+    <script th:src="@{/js/tablero-materiales-visuales.js(v='20261217-payload-conexiones')}" defer></script>
     <link th:href="@{/css/night.css(v='20261025-2')}" rel="stylesheet">
     <link th:href="@{/css/responsive-tables.css(v='20261025-1')}" rel="stylesheet">
 </head>
@@ -78,6 +78,7 @@
                         <strong th:text="${tarea.detalle}">Detalle de mano de obra</strong>
                         <small th:text="${(tarea.contratista ?: 'Sin contratista') + (tarea.rubro != null ? ' · ' + tarea.rubro : '')}">Contratista · rubro</small>
                         <small th:if="${tarea.fechaOc != null}" th:text="${'OC emitida el ' + #temporals.format(tarea.fechaOc,'dd/MM/yyyy')}">Fecha de OC</small>
+                        <span class="cg-map-assigned" th:attr="data-assigned-total=${tarea.materialesAsignados}" th:text="${'Materiales asignados: $ ' + #numbers.formatDecimal(tarea.materialesAsignados,1,'POINT',2,'COMMA')}">Materiales asignados: $ 0,00</span>
                         <span class="cg-map-total" th:text="${'Presupuesto: $ ' + #numbers.formatDecimal(tarea.total,1,'POINT',2,'COMMA')}">Presupuesto</span>
                         <small class="cg-map-lock" th:if="${tarea.bloqueada}"><i class="bi bi-lock"></i> Ya certificada</small>
                         <small class="cg-map-lock" th:if="${tarea.avanceAcumulado.signum() > 0}"><i class="bi bi-link-45deg"></i> No se puede desconectar: ya iniciada</small>

@@ -34,7 +34,7 @@ public class TableroCertificadoService {
     public record ComprasMateriales(List<MaterialCompra> compras,List<MaterialSeleccionado> seleccionados,
             int pagina,int paginas,long cantidad,LocalDate desde,LocalDate hasta,boolean bloqueado) {}
     public record TareaMaterialVisual(Long id,String codigo,String detalle,String contratista,String rubro,LocalDate fechaOc,
-            BigDecimal total,BigDecimal avanceAcumulado,boolean bloqueada,boolean preparada) {}
+            BigDecimal total,BigDecimal materialesAsignados,BigDecimal avanceAcumulado,boolean bloqueada,boolean preparada) {}
     public record MaterialVisual(Long id,String oc,LocalDate fecha,String proveedor,String item,String detalle,
             String unidad,BigDecimal cantidad,BigDecimal precio,BigDecimal importe,BigDecimal disponible,
             boolean vinculado) {}
@@ -109,7 +109,7 @@ public class TableroCertificadoService {
             var contratista=StringUtils.hasText(tarea.getContratista())?tarea.getContratista():
                     orden==null||orden.getProveedorEntidad()==null?null:orden.getProveedorEntidad().getNombre();
             return new TareaMaterialVisual(tarea.getId(),tarea.getItemCodigo(),tarea.getDescripcionTarea(),
-                    contratista,tarea.getRubro(),orden==null?null:orden.getFecha(),tarea.totalTarea(),
+                    contratista,tarea.getRubro(),orden==null?null:orden.getFecha(),tarea.totalTarea(),valor(tarea.getMaterialesAsignados()),
                     tarea.avanceAcumuladoPorcentaje(),tarea.materialesCerrados()||tableroBloqueado,
                     tarea.materialesPreparados());
         }).toList();
@@ -285,6 +285,13 @@ public class TableroCertificadoService {
     }
     public TableroCertificadoItem obtenerItem(Long id,Long itemId) {
         return obtener(id).getItems().stream().filter(i->i.getId().equals(itemId)).findFirst().orElseThrow(()->new IllegalArgumentException("La tarea no pertenece a este certificado."));
+    }
+    @Transactional
+    public void cambiarBloqueoMateriales(Long id,Long itemId,boolean bloqueado) {
+        editable(id);
+        var item=obtenerItem(id,itemId);
+        item.setMaterialesBloqueados(bloqueado);
+        item.setMaterialesConfirmados(true);
     }
     @Transactional
     public TableroCertificadoItem guardarItem(Long id,Long itemId,TableroCertificadoItem d) {

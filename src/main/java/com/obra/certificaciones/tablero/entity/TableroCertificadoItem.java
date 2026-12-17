@@ -35,8 +35,8 @@ public class TableroCertificadoItem {
     private Boolean materialesBloqueados;
 
     public boolean materialesCerrados() {
-        return Boolean.TRUE.equals(materialesBloqueados)
-                || valor(avanceAnteriorPorcentaje).signum() > 0
+        if (materialesBloqueados != null) return materialesBloqueados;
+        return valor(avanceAnteriorPorcentaje).signum() > 0
                 || valor(avanceCertificadoPorcentaje).signum() > 0
                 || montoAnterior().signum() != 0 || montoCertificado().signum() != 0;
     }

@@ -41,7 +41,8 @@ html[data-theme] body .cg-material-map { max-width: 1740px; padding-bottom:6rem;
 .cg-map-progress { padding:.12rem .38rem; border:1px solid transparent; border-radius:99px; font-size:.59rem; font-weight:750; white-space:nowrap; }
 .cg-map-progress.is-available { color:#206d49; background:#e6f5ec; border-color:#c5e5d1; }
 .cg-map-progress.is-existing { color:#65428f; background:#f1eafb; border-color:#ddcaf4; }
-.cg-map-available,.cg-map-total { color:#536886; font-size:.65rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.cg-map-available,.cg-map-total,.cg-map-assigned { color:#536886; font-size:.65rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.cg-map-assigned { color:#26734d; }
 .cg-map-port { position:relative; z-index:5; display:grid; place-items:center; flex:0 0 1.45rem; width:1.45rem; height:1.45rem; padding:0; border:0; border-radius:50%; background:transparent; cursor:crosshair; touch-action:none; }
 .cg-map-port span { display:block; width:.76rem; height:.76rem; border:2px solid var(--cg-bg); border-radius:50%; background:#3978dc; box-shadow:0 0 0 2px #3978dc; }
 .is-labor-port span { background:#8b56ca; box-shadow:0 0 0 2px #8b56ca; }
@@ -64,6 +65,7 @@ html[data-theme="dark"] body .cg-map-labor-node.is-existing { background:#2d253b
 html[data-theme="dark"] body .cg-map-progress.is-available { color:#b5e4c8; background:#1e3a30; border-color:#315d49; }
 html[data-theme="dark"] body .cg-map-progress.is-existing { color:#dec3ff; background:#352849; border-color:#574271; }
 html[data-theme="dark"] body .cg-map-available,html[data-theme="dark"] body .cg-map-total { color:#b6c6df; }
+html[data-theme="dark"] body .cg-map-assigned { color:#9de0b8; }
 html[data-theme="dark"] body .cg-map-wires path { stroke:#91a1bb; }
 html[data-theme="dark"] body .cg-map-wires path.is-saved { stroke:#a0aec0; }
 html[data-theme="dark"] body .cg-map-wires path.is-pending { stroke:#ffb45f; }
