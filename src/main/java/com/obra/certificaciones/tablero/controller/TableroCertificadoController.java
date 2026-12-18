@@ -95,7 +95,19 @@ public class TableroCertificadoController {
     @PostMapping("/{id}/items/{itemId}/materiales/bloqueo") public String bloqueoMateriales(@PathVariable Long id,@PathVariable Long itemId,@RequestParam boolean bloqueado,RedirectAttributes r) {
         service.cambiarBloqueoMateriales(id,itemId,bloqueado);
         r.addFlashAttribute("success",bloqueado?"Materiales bloqueados para esta tarea.":"Materiales desbloqueados. Ya podés volver a editarlos.");
-        return red(id)+"/items/"+itemId+"/editar";
+        return "redirect:/tablero-certificados/"+id+"/items/"+itemId+"/editar";
+    }
+    @PostMapping(value="/{id}/items/{itemId}/materiales/bloqueo", consumes="application/json", produces="application/json")
+    @ResponseBody
+    public ResponseEntity<?> cambiarBloqueoMaterialesApi(@PathVariable Long id,@PathVariable Long itemId,
+            @RequestBody Map<String, Boolean> solicitud) {
+        Boolean bloqueado=solicitud.get("bloqueado");
+        if(bloqueado==null) return ResponseEntity.badRequest().body(Map.of("error","Indicá el estado bloqueado como true o false."));
+        try {
+            service.cambiarBloqueoMateriales(id,itemId,bloqueado);
+            return ResponseEntity.ok(Map.of("id",itemId,"bloqueado",bloqueado,
+                    "mensaje",bloqueado?"Materiales bloqueados para esta tarea.":"Materiales desbloqueados. Ya podés volver a editarlos."));
+        } catch(IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("error",e.getMessage())); }
     }
     @GetMapping("/{id}/agregar-oc") public String elegir(@PathVariable Long id,Model m) { m.addAttribute("tablero",service.obtener(id)); m.addAttribute("candidatos",service.candidatos(id)); return "tablero/seleccionar"; }
     @PostMapping("/{id}/agregar-oc") public String agregar(@PathVariable Long id,@RequestParam(required=false) List<Long> items,RedirectAttributes r) { int n=service.agregarItemsOc(id,items==null?List.of():items); r.addFlashAttribute("success",n+" tareas agregadas. Definí el avance de cobro en la planilla."); return red(id); }

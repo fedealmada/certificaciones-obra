@@ -248,6 +248,40 @@
       const mounted=content.querySelector('form');
       mounted.querySelectorAll('a').forEach(a=>{a.removeAttribute('href');a.setAttribute('role','button');a.tabIndex=0;a.addEventListener('click',close);a.addEventListener('keydown',e=>{if(e.key==='Enter')close();});});
       initCosts(content);
+      const unlockButton=mounted.querySelector('button[form="cg-material-lock-form"]');
+      const lockForm=mounted.querySelector('#cg-material-lock-form');
+      if(unlockButton && lockForm) {
+        unlockButton.addEventListener('click',async event=>{
+          event.preventDefault();
+          if(saving)return;
+          if(unlockButton.dataset.confirm && !confirm(unlockButton.dataset.confirm))return;
+          saving=true;unlockButton.disabled=true;status.textContent='Actualizando bloqueo de materiales…';
+          try {
+            const response=await fetch(lockForm.action,{method:'POST',body:JSON.stringify({bloqueado:unlockButton.value==='true'}),credentials:'same-origin',headers:{'Content-Type':'application/json',Accept:'application/json'}});
+            const result=await response.json();
+            if(!response.ok)throw new Error(result.error||'No se pudo actualizar el bloqueo. Intentá nuevamente.');
+            const lock=content.querySelector('#cg-materials-locked');
+            if(!lock)throw new Error('No se encontró el estado del bloqueo en el formulario.');
+            lock.value=String(result.bloqueado);
+            content.querySelector('.cg-notice')?.remove();
+            const label=unlockButton.querySelector('span');
+            const icon=unlockButton.querySelector('i');
+            if(result.bloqueado) {
+              const notice=document.createElement('div');notice.className='cg-notice';notice.textContent='Materiales bloqueados para esta tarea.';lock.insertAdjacentElement('afterend',notice);
+              unlockButton.classList.remove('btn-outline-secondary');unlockButton.classList.add('btn-outline-warning');
+              unlockButton.value='false';if(label)label.textContent='Desbloquear materiales';icon?.classList.replace('bi-lock','bi-unlock');
+            } else {
+              unlockButton.classList.remove('btn-outline-warning');unlockButton.classList.add('btn-outline-secondary');
+              unlockButton.value='true';if(label)label.textContent='Bloquear materiales';icon?.classList.replace('bi-unlock','bi-lock');
+            }
+            const checkbox=content.querySelector('[name="materialesConfirmados"]');
+            if(checkbox)checkbox.closest('label').hidden=result.bloqueado;
+            status.textContent=result.mensaje;
+            initCosts(content);
+          } catch(error) {status.textContent=error.message;}
+          finally {saving=false;}
+        });
+      }
       mounted.addEventListener('submit',save);
       content.querySelector('input:not([type="hidden"]),textarea')?.focus();
     };

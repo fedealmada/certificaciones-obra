@@ -35,6 +35,8 @@ public class TableroCertificadoItem {
     private Boolean materialesBloqueados;
 
     public boolean materialesCerrados() {
+        // Una decisión explícita de bloquear/desbloquear prevalece sobre el historial de avances.
+        // La confirmación de materiales es independiente del permiso para editar sus vínculos.
         if (materialesBloqueados != null) return materialesBloqueados;
         return valor(avanceAnteriorPorcentaje).signum() > 0
                 || valor(avanceCertificadoPorcentaje).signum() > 0

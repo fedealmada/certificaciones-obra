@@ -304,8 +304,7 @@ public class TableroCertificadoService {
                 || !igual(i.getMaterialesAdicionalesEtapa(),d.getMaterialesAdicionalesEtapa())
                 || !igual(i.getSubtotalManual(),d.getSubtotalManual())))
             throw new IllegalArgumentException("Esta tarea ya fue certificada. Sus materiales y costo base informado están bloqueados.");
-        if (i.materialesCerrados()) i.setMaterialesBloqueados(true);
-        else i.setMaterialesConfirmados(Boolean.TRUE.equals(d.getMaterialesConfirmados()));
+        if (!i.materialesCerrados()) i.setMaterialesConfirmados(Boolean.TRUE.equals(d.getMaterialesConfirmados()));
         if (!StringUtils.hasText(d.getDescripcionTarea())) throw new IllegalArgumentException("La descripción de la tarea es obligatoria.");
         // Los avances anteriores y el vínculo de origen nunca se toman del formulario.
         if (i.getMontoAnteriorFijo()==null) i.setMontoAnteriorFijo(i.montoAnterior());
@@ -345,7 +344,9 @@ public class TableroCertificadoService {
         }
         for (var fila:f.getFilas()) {
             var i=filas.get(fila.getId());
-            if (i.materialesCerrados() || valor(fila.getPorcentaje()).signum()>0) i.setMaterialesBloqueados(true);
+            // Bloquear al certificar por primera vez; conservar el desbloqueo manual en tareas ya certificadas.
+            if (valor(fila.getPorcentaje()).signum()>0 && valor(i.getAvanceCertificadoPorcentaje()).signum()==0)
+                i.setMaterialesBloqueados(true);
             if(!igual(i.getAvanceCertificadoPorcentaje(),fila.getPorcentaje())) { i.setMontoActualInformado(null); i.setMontoAcumuladoInformado(null); }
             i.setAvanceCertificadoPorcentaje(valor(fila.getPorcentaje()));
         }

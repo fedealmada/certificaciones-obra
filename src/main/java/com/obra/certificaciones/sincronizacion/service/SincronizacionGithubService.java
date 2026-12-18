@@ -234,6 +234,8 @@ public class SincronizacionGithubService {
         List<String> comando = new ArrayList<>();
         comando.add(mysqldump.toString());
         comando.add("--default-character-set=utf8mb4");
+        // MariaDB 10.11 agrega una directiva sandbox que el cliente 10.4 de XAMPP no entiende.
+        comando.add("--skip-comments");
         comando.add("--routines");
         comando.add("--events");
         comando.add("-u");
@@ -274,10 +276,31 @@ public class SincronizacionGithubService {
         }
         comando.add(databaseName);
 
-        ResultadoProceso resultado = ejecutar(root, comando, backup);
-        salida.addAll(resultado.salida());
-        if (resultado.exitCode() != 0) {
-            throw new IOException("Fallo la restauracion de MySQL. Codigo: " + resultado.exitCode());
+        Path backupCompatible = Files.createTempFile("certificaciones-obra-restore-", ".sql");
+        try {
+            // Los backups hechos por MariaDB 10.11 empiezan con /*M!999999\\- ... */;
+            // MariaDB 10.4 de XAMPP lo interpreta como un comando mysql desconocido.
+            try (var reader = Files.newBufferedReader(backup, StandardCharsets.UTF_8);
+                 var writer = Files.newBufferedWriter(backupCompatible, StandardCharsets.UTF_8)) {
+                String primeraLinea = reader.readLine();
+                if (primeraLinea != null && !primeraLinea.startsWith("/*M!999999\\- enable the sandbox mode */")) {
+                    writer.write(primeraLinea);
+                    writer.newLine();
+                }
+                String linea;
+                while ((linea = reader.readLine()) != null) {
+                    writer.write(linea);
+                    writer.newLine();
+                }
+            }
+
+            ResultadoProceso resultado = ejecutar(root, comando, backupCompatible);
+            salida.addAll(resultado.salida());
+            if (resultado.exitCode() != 0) {
+                throw new IOException("Fallo la restauracion de MySQL. Codigo: " + resultado.exitCode());
+            }
+        } finally {
+            Files.deleteIfExists(backupCompatible);
         }
         salida.add("Base restaurada correctamente: " + databaseName);
     }
@@ -326,14 +349,23 @@ public class SincronizacionGithubService {
 
     private String ramaActual(List<String> salida) throws IOException, InterruptedException {
         Path root = Path.of(projectRoot).toAbsolutePath().normalize();
+        if (!Files.exists(root.resolve(".git"))) {
+            throw new IOException("La carpeta de sincronizacion no es un repositorio Git: " + root
+                    + ". Descarga el proyecto con 'git clone' o configura app.sync.project-root para apuntar a un clon valido.");
+        }
         List<String> comando = comandoGit(root, "branch", "--show-current");
         ResultadoProceso resultado = ejecutar(root, comando);
         salida.add("$ " + String.join(" ", comando));
         salida.addAll(resultado.salida());
         if (resultado.exitCode() != 0) {
-            throw new IOException("No se pudo detectar la rama actual.");
+            throw new IOException("No se pudo detectar la rama actual en " + root + ". "
+                    + String.join(" ", resultado.salida()));
         }
-        return resultado.salida().stream().filter(linea -> !linea.isBlank()).findFirst().orElse("main");
+        String rama = resultado.salida().stream().filter(linea -> !linea.isBlank()).findFirst().orElse("");
+        if (rama.isBlank()) {
+            throw new IOException("El repositorio no tiene una rama actual (HEAD separado). Cambia a una rama, por ejemplo 'main'.");
+        }
+        return rama;
     }
 
     private List<String> comandoGit(Path root, String... args) {

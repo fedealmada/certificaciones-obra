@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "ObraControl - Iniciar en localhost:8080",
+            "request": "launch",
+            "mainClass": "com.obra.certificaciones.SistemaCertificacionesObraApplication",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}
